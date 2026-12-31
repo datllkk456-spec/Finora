@@ -7,3 +7,7 @@ venv/
 .idea/
 .vscode/
 *.db
+
+node_modules/
+dist/
+.netlify/
