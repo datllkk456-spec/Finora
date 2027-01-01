@@ -4,12 +4,15 @@ from pathlib import Path
 
 
 DATA_DIRECTORY = Path(__file__).resolve().parent / "data"
-DATABASE_PATH = DATA_DIRECTORY / "moneymind.db"
+DATABASE_PATH = DATA_DIRECTORY / "finora.db"
 
 
 @contextmanager
 def get_connection():
     DATA_DIRECTORY.mkdir(parents=True, exist_ok=True)
+    legacy_database_path = DATA_DIRECTORY / "moneymind.db"
+    if not DATABASE_PATH.exists() and legacy_database_path.exists():
+        legacy_database_path.replace(DATABASE_PATH)
     connection = sqlite3.connect(DATABASE_PATH)
     connection.row_factory = sqlite3.Row
     try:

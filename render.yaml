@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: finora
+    runtime: docker
+    # Free services use ephemeral storage; SQLite may reset on deploy or restart.
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: off
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "5000"

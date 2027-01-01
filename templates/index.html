@@ -3,160 +3,203 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f4f6f3">
-    <title>MoneyMind — Quản lý tài chính cá nhân</title>
+    <meta name="theme-color" content="#f3f1e9">
+    <title>Finora — Quản lý tài chính cá nhân</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='20270103') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js', v='20270103') }}" defer></script>
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="/" aria-label="Trang chủ MoneyMind">
-          <span class="brand-mark" aria-hidden="true">M</span>
-          <span>Money<span class="brand-light">Mind</span></span>
+        <a class="brand" href="/" aria-label="Trang chủ Finora">
+          <span class="brand-symbol" aria-hidden="true"><i></i><i></i></span>
+          <span>Finora</span>
         </a>
-        <div class="nav-label">Không gian làm việc</div>
-        <nav aria-label="Điều hướng chính">
+
+        <nav class="primary-nav" aria-label="Điều hướng chính">
+          <span class="nav-caption">Không gian làm việc</span>
           <a class="nav-link active" href="#overview" aria-current="page">
-            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
-            <span class="nav-text">Tổng quan</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Tổng quan</span>
           </a>
           <a class="nav-link" href="#transactions">
-            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m0 0-4-4m4 4-4 4M20 17H5m0 0 4-4m-4 4 4 4"/></svg>
-            <span class="nav-text">Giao dịch</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 3v8m10-8v8M5 12h14v8H5z"/></svg>
+            <span>Giao dịch</span>
           </a>
         </nav>
-        <div class="sidebar-bottom">
-          <span class="privacy-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.2c0 4.2-2.8 7.7-7 9.3-4.2-1.6-7-5.1-7-9.3V6l7-2.5Z"/><path d="m9 12 2 2 4-4"/></svg>
-          </span>
-          <div>
-            <strong>Riêng tư là ưu tiên</strong>
-            <p>Dữ liệu được lưu trên thiết bị của bạn.</p>
-          </div>
+
+        <div class="sidebar-account">
+          <span class="account-avatar" aria-hidden="true">FN</span>
+          <span><strong>Finora Local</strong><small>Đang đồng bộ thiết bị</small></span>
         </div>
       </aside>
 
       <main class="main-content" id="overview">
         <header class="topbar">
-          <div class="breadcrumb"><span class="breadcrumb-muted">Tài chính cá nhân</span><span class="breadcrumb-divider">/</span><strong>Tổng quan</strong></div>
-          <div class="today-pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"/></svg>
-            <span id="today-label"></span>
+          <button class="mobile-menu" type="button" aria-label="Mở điều hướng" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <p class="topbar-kicker">Tài chính cá nhân</p>
+            <time class="today-label" id="today-label"></time>
           </div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Chuyển sang giao diện tối">
+            <svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5Z"/></svg>
+          </button>
         </header>
 
-        <section class="welcome">
-          <div class="welcome-copy-wrap">
-            <h1>Dòng tiền,<br class="desktop-break"> <span>rõ ràng hơn.</span></h1>
-            <p class="welcome-copy">Theo dõi thu chi và hiểu rõ hơn cách bạn sử dụng tiền mỗi ngày.</p>
-          </div>
-          <a class="primary-button" href="#add-transaction">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            <span>Thêm giao dịch</span>
-          </a>
-        </section>
-
-        <section class="summary-grid" aria-label="Tóm tắt tài chính">
-          <article class="balance-feature">
-            <div class="balance-label">
-              <span class="balance-symbol" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 7.5h14a2 2 0 0 1 2 2v9H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h12"/><path d="M20 12h-5a2 2 0 0 0 0 4h5"/></svg>
-              </span>
-              <span>Tổng số dư</span>
-            </div>
-            <strong class="balance-value" id="balance">0 ₫</strong>
-            <span class="balance-caption">Thu nhập trừ chi tiêu</span>
-          </article>
-          <article class="summary-metric">
-            <span class="metric-label"><i class="metric-dot income-dot"></i>Thu nhập</span>
-            <strong class="metric-value" id="income">0 ₫</strong>
-            <span class="metric-caption">Tổng tiền nhận được</span>
-          </article>
-          <article class="summary-metric">
-            <span class="metric-label"><i class="metric-dot expense-dot"></i>Chi tiêu</span>
-            <strong class="metric-value" id="expenses">0 ₫</strong>
-            <span class="metric-caption">Tổng tiền đã chi</span>
-          </article>
-          <article class="summary-metric">
-            <span class="metric-label"><i class="metric-dot count-dot"></i>Số giao dịch</span>
-            <strong class="metric-value" id="transaction-count">0</strong>
-            <span class="metric-caption">Đã được ghi nhận</span>
-          </article>
-        </section>
-
-        <section class="work-grid" aria-label="Dòng tiền và nhập giao dịch">
-          <article class="panel chart-panel">
-            <div class="panel-heading">
-              <div>
-                <h2>Dòng tiền</h2>
-                <p class="panel-subtitle">Thu nhập và chi tiêu trong 6 tháng gần đây</p>
-              </div>
-              <div class="chart-legend" aria-label="Chú giải biểu đồ">
-                <span><i class="legend-dot income-dot"></i>Thu nhập</span>
-                <span><i class="legend-dot expense-dot"></i>Chi tiêu</span>
-              </div>
-            </div>
-            <div class="chart-wrap"><canvas id="cashflow-chart" aria-label="Biểu đồ thu nhập và chi tiêu theo tháng" role="img"></canvas></div>
-          </article>
-
-          <article class="panel entry-panel" id="add-transaction">
-            <div class="panel-heading">
-              <div>
-                <h2>Ghi giao dịch</h2>
-                <p class="panel-subtitle">Cập nhật dòng tiền của bạn</p>
-              </div>
-              <span class="form-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </span>
-            </div>
-            <form id="transaction-form">
-              <div class="type-switch" role="group" aria-label="Loại giao dịch" data-type="expense">
-                <button type="button" class="type-button selected" data-type="expense" aria-pressed="true">Chi tiêu</button>
-                <button type="button" class="type-button" data-type="income" aria-pressed="false">Thu nhập</button>
-              </div>
-              <input type="hidden" name="type" value="expense">
-              <label class="field-label" for="amount">Số tiền</label>
-              <div class="amount-field"><span aria-hidden="true">₫</span><input id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
-              <div class="form-row">
-                <div><label class="field-label" for="category">Danh mục</label><input id="category" name="category" type="text" maxlength="80" placeholder="Ví dụ: Ăn uống" required></div>
-                <div><label class="field-label" for="date">Ngày</label><input id="date" name="date" type="date" required></div>
-              </div>
-              <label class="field-label" for="description">Ghi chú <span class="optional">Không bắt buộc</span></label>
-              <input id="description" name="description" type="text" maxlength="240" placeholder="Thêm mô tả nếu cần">
-              <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-              <button class="submit-button" type="submit"><span>Lưu giao dịch</span></button>
-            </form>
-          </article>
-        </section>
-
-        <section class="panel transactions-panel" id="transactions">
-          <div class="panel-heading transaction-heading">
+        <div class="dashboard">
+          <section class="command-bar" aria-labelledby="page-title">
             <div>
-              <h2>Giao dịch gần đây</h2>
-              <p class="panel-subtitle">Danh sách giao dịch mới nhất của bạn</p>
+              <p class="section-kicker">Tổng quan</p>
+              <h1 id="page-title">Dòng tiền hôm nay</h1>
             </div>
-            <span class="entry-count" id="entry-count">0 giao dịch</span>
+            <a class="new-transaction-button" href="#add-transaction">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Ghi giao dịch</span>
+            </a>
+          </section>
+
+          <section class="financial-pulse" aria-label="Tóm tắt tài chính">
+            <div class="balance-panel">
+              <div class="balance-heading">
+                <span>Số dư khả dụng</span>
+                <span class="live-mark"><i></i>Cập nhật</span>
+              </div>
+              <strong class="balance-value" id="balance">0 ₫</strong>
+              <p><span id="balance-status">Chưa có dữ liệu giao dịch</span></p>
+            </div>
+            <div class="pulse-metrics">
+              <article>
+                <span class="metric-icon income-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 19V5m-5 5 5-5 5 5"/></svg>
+                </span>
+                <div><span>Thu nhập</span><strong id="income">0 ₫</strong></div>
+              </article>
+              <article>
+                <span class="metric-icon expense-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M12 5v14m5-5-5 5-5-5"/></svg>
+                </span>
+                <div><span>Chi tiêu</span><strong id="expenses">0 ₫</strong></div>
+              </article>
+              <article>
+                <span class="metric-icon count-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+                </span>
+                <div><span>Số giao dịch</span><strong id="transaction-count">0</strong></div>
+              </article>
+            </div>
+          </section>
+
+          <div class="workspace-grid">
+            <section class="cashflow-panel" aria-labelledby="cashflow-title">
+              <header class="panel-header">
+                <div>
+                  <p class="panel-kicker">Xu hướng</p>
+                  <h2 id="cashflow-title">Dòng tiền 6 tháng</h2>
+                </div>
+                <div class="chart-legend" aria-label="Chú giải biểu đồ">
+                  <span><i class="income-key"></i>Thu nhập</span>
+                  <span><i class="expense-key"></i>Chi tiêu</span>
+                </div>
+              </header>
+              <div class="chart-stage">
+                <canvas id="cashflow-chart" aria-label="Biểu đồ thu nhập và chi tiêu theo tháng" role="img"></canvas>
+                <div class="chart-empty" id="chart-empty">
+                  <span class="empty-chart-mark" aria-hidden="true">
+                    <svg viewBox="0 0 48 48"><path d="M8 38V25m11 13V18m11 20V10m10 28V22"/><path d="M6 40h36"/></svg>
+                  </span>
+                  <strong>Chưa có dòng tiền để phân tích</strong>
+                  <p>Ghi nhận giao dịch đầu tiên để mở xu hướng 6 tháng.</p>
+                  <a href="#add-transaction">Thêm giao dịch</a>
+                </div>
+              </div>
+            </section>
+
+            <aside class="entry-panel" id="add-transaction" aria-labelledby="entry-title">
+              <header class="panel-header">
+                <div>
+                  <p class="panel-kicker">Nhập nhanh</p>
+                  <h2 id="entry-title">Giao dịch mới</h2>
+                </div>
+                <span class="entry-index" aria-hidden="true">01</span>
+              </header>
+              <form id="transaction-form">
+                <div class="type-switch" role="group" aria-label="Loại giao dịch" data-type="expense">
+                  <button type="button" class="type-button selected" data-type="expense" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m5-5-5 5-5-5"/></svg>
+                    Chi tiêu
+                  </button>
+                  <button type="button" class="type-button" data-type="income" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-5 5 5-5 5 5"/></svg>
+                    Thu nhập
+                  </button>
+                </div>
+                <input type="hidden" name="type" value="expense">
+
+                <label class="field-label" for="amount">Số tiền</label>
+                <div class="amount-field">
+                  <span aria-hidden="true">₫</span>
+                  <input id="amount" name="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="0" required>
+                </div>
+
+                <div class="form-row">
+                  <div>
+                    <label class="field-label" for="category">Danh mục</label>
+                    <input id="category" name="category" type="text" maxlength="80" placeholder="Ăn uống" required>
+                  </div>
+                  <div>
+                    <label class="field-label" for="date">Ngày</label>
+                    <input id="date" name="date" type="date" required>
+                  </div>
+                </div>
+
+                <label class="field-label" for="description">Ghi chú <span>Tùy chọn</span></label>
+                <input id="description" name="description" type="text" maxlength="240" placeholder="Thêm mô tả ngắn">
+                <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+                <button class="submit-button" type="submit">
+                  <span>Lưu giao dịch</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
+                </button>
+              </form>
+            </aside>
           </div>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>Giao dịch</th><th>Ngày</th><th class="amount-column">Số tiền</th><th><span class="sr-only">Thao tác</span></th></tr></thead>
-              <tbody id="transaction-list"></tbody>
-            </table>
-          </div>
-          <div class="empty-state" id="empty-state">
-            <span class="empty-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M4 18.5V5.5M4 18.5h16M7.5 15l4-4 3 2 4-5"/></svg>
-            </span>
-            <h3>Chưa có giao dịch nào</h3>
-            <p>Giao dịch đầu tiên sẽ xuất hiện tại đây.</p>
-          </div>
-        </section>
-        <footer class="page-footer"><span>MoneyMind</span><span class="footer-divider">·</span> Quản lý tài chính cá nhân, rõ ràng từng ngày</footer>
+
+          <section class="ledger-panel" id="transactions" aria-labelledby="transactions-title">
+            <header class="ledger-header">
+              <div>
+                <p class="panel-kicker">Sổ giao dịch</p>
+                <h2 id="transactions-title">Hoạt động gần đây</h2>
+              </div>
+              <span class="ledger-count" id="entry-count">0 giao dịch</span>
+            </header>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Giao dịch</th>
+                    <th>Danh mục</th>
+                    <th>Ngày</th>
+                    <th class="amount-column">Số tiền</th>
+                    <th><span class="sr-only">Thao tác</span></th>
+                  </tr>
+                </thead>
+                <tbody id="transaction-list"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="empty-state">
+              <span class="empty-ledger-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>
+              </span>
+              <div><strong>Sổ giao dịch đang trống</strong><p>Dùng form bên trên để ghi nhận khoản đầu tiên.</p></div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </body>

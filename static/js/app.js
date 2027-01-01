@@ -8,21 +8,62 @@ const chartCurrency = new Intl.NumberFormat(locale, {
   style: "currency",
   currency: "VND",
   notation: "compact",
-  maximumFractionDigits: 1,
+  maximumFractionDigits: 0,
 });
+const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const form = document.querySelector("#transaction-form");
 const formMessage = document.querySelector("#form-message");
 const transactionList = document.querySelector("#transaction-list");
 const emptyState = document.querySelector("#empty-state");
+const chartEmptyState = document.querySelector("#chart-empty");
 let chart;
 let transactions = [];
+
+const themeToggle = document.querySelector("#theme-toggle");
+const savedTheme = localStorage.getItem("finora-theme");
+const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
+  ? "dark"
+  : "light";
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle?.setAttribute(
+    "aria-label",
+    theme === "dark"
+      ? "Chuyển sang giao diện sáng"
+      : "Chuyển sang giao diện tối",
+  );
+  if (chart) renderChart();
+}
+
+applyTheme(savedTheme === "dark" || savedTheme === "light" ? savedTheme : preferredTheme);
+
+themeToggle?.addEventListener("click", () => {
+  const nextTheme =
+    document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("finora-theme", nextTheme);
+  applyTheme(nextTheme);
+});
 
 document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(
   locale,
   { day: "numeric", month: "long", year: "numeric" },
 ).format(new Date());
 document.querySelector("#date").value = new Date().toISOString().slice(0, 10);
+
+const mobileMenu = document.querySelector(".mobile-menu");
+const sidebar = document.querySelector(".sidebar");
+mobileMenu?.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("open");
+  mobileMenu.setAttribute("aria-expanded", String(isOpen));
+});
+document.querySelectorAll(".nav-link").forEach((link) => {
+  link.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    mobileMenu?.setAttribute("aria-expanded", "false");
+  });
+});
 
 document.querySelectorAll(".type-button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -68,6 +109,8 @@ transactionList.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-delete-id]");
   if (!button) return;
   button.disabled = true;
+  formMessage.textContent = "";
+  formMessage.classList.remove("success");
   try {
     const response = await fetch(`/api/transactions/${button.dataset.deleteId}`, {
       method: "DELETE",
@@ -77,6 +120,8 @@ transactionList.addEventListener("click", async (event) => {
       throw new Error(result.error || "Không thể xóa giao dịch.");
     }
     await loadTransactions();
+    formMessage.textContent = "Đã xóa giao dịch.";
+    formMessage.classList.add("success");
   } catch (error) {
     button.disabled = false;
     formMessage.classList.remove("success");
@@ -106,6 +151,14 @@ function renderSummary() {
   document.querySelector("#transaction-count").textContent = transactions.length;
   document.querySelector("#entry-count").textContent =
     `${transactions.length} giao dịch`;
+  const balanceStatus = document.querySelector("#balance-status");
+  if (balanceStatus) {
+    balanceStatus.textContent = transactions.length === 0
+      ? "Chưa có dữ liệu giao dịch"
+      : income >= expenses
+        ? "Thu nhập đang cao hơn chi tiêu"
+        : "Chi tiêu đang cao hơn thu nhập";
+  }
 }
 
 function renderTransactions() {
@@ -115,17 +168,16 @@ function renderTransactions() {
     const row = document.createElement("tr");
     const sign = item.type === "income" ? "+" : "−";
     const typeLabel = item.type === "income" ? "Thu nhập" : "Chi tiêu";
-    const typeIcon = item.type === "income"
-      ? '<path d="M12 19V5m-6 6 6-6 6 6"/>'
-      : '<path d="M12 5v14m6-6-6 6-6-6"/>';
     row.innerHTML = `
-      <td><div class="transaction-name ${item.type}">
-        <span class="transaction-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${typeIcon}</svg></span>
-        <span class="transaction-copy">
-          <span class="transaction-title">${escapeHtml(item.description || item.category)}</span>
-          <span class="transaction-meta">${typeLabel} · ${escapeHtml(item.category)}</span>
-        </span>
-      </div></td>
+      <td>
+        <div class="transaction-name ${item.type}">
+          <span class="transaction-copy">
+            <span class="transaction-title">${escapeHtml(item.description || item.category)}</span>
+            <span class="transaction-meta">${typeLabel}</span>
+          </span>
+        </div>
+      </td>
+      <td data-label="Danh mục">${escapeHtml(item.category)}</td>
       <td data-label="Ngày">${formatDate(item.date)}</td>
       <td class="amount-cell ${item.type}" data-label="Số tiền">${sign}${currency.format(item.amount)}</td>
       <td><button class="delete-button" type="button" data-delete-id="${item.id}" aria-label="Xóa giao dịch ${escapeHtml(item.category)}" title="Xóa giao dịch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg></button></td>`;
@@ -147,43 +199,62 @@ function renderChart() {
       .filter((item) => item.type === type && item.date.slice(0, 7) === monthKey)
       .reduce((total, item) => total + item.amount, 0),
   );
+  const incomeSums = sums("income");
+  const expenseSums = sums("expense");
+  const hasCashflow = incomeSums.some((amount) => amount > 0)
+    || expenseSums.some((amount) => amount > 0);
+  chartEmptyState.hidden = hasCashflow;
 
   if (!window.Chart) return;
   if (chart) chart.destroy();
+  const styles = getComputedStyle(document.documentElement);
+  const forest = styles.getPropertyValue("--forest").trim();
+  const coral = styles.getPropertyValue("--coral").trim();
+  const muted = styles.getPropertyValue("--muted").trim();
+  const line = styles.getPropertyValue("--line").trim();
+  const surface = styles.getPropertyValue("--surface").trim();
   chart = new Chart(document.querySelector("#cashflow-chart"), {
     type: "bar",
     data: {
       labels: months,
       datasets: [
-        { label: "Thu nhập", data: sums("income"), backgroundColor: "#438565", borderRadius: 4, maxBarThickness: 24 },
-        { label: "Chi tiêu", data: sums("expense"), backgroundColor: "#ce8872", borderRadius: 4, maxBarThickness: 24 },
+        { label: "Thu nhập", data: incomeSums, backgroundColor: forest, borderRadius: 4, borderSkipped: false, maxBarThickness: 18 },
+        { label: "Chi tiêu", data: expenseSums, backgroundColor: coral, borderRadius: 4, borderSkipped: false, maxBarThickness: 18 },
       ],
     },
     options: {
       maintainAspectRatio: false,
-      animation: { duration: 500, easing: "easeOutQuart" },
+      animation: { duration: prefersReducedMotion ? 0 : 500, easing: "easeOutQuart" },
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { display: false },
         tooltip: {
-          padding: 11,
+          padding: 10,
           displayColors: true,
-          callbacks: { label: (context) => ` ${currency.format(context.parsed.y)}` },
+          backgroundColor: surface,
+          titleColor: styles.getPropertyValue("--ink").trim(),
+          bodyColor: muted,
+          borderColor: line,
+          borderWidth: 1,
+          callbacks: { label: (context) => ` ${context.dataset.label}: ${currency.format(context.parsed.y)}` },
         },
       },
       scales: {
         x: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: "#77867d", font: { family: "DM Sans", size: 11 }, padding: 8 },
+          ticks: { color: muted, font: { family: "DM Sans", size: 10, weight: "700" }, padding: 8 },
         },
         y: {
           beginAtZero: true,
-          grid: { color: "#edf1ed", drawTicks: false },
+          max: hasCashflow ? undefined : 1,
+          grid: { display: hasCashflow, color: line, drawTicks: false },
           border: { display: false },
           ticks: {
-            color: "#8a978f",
+            display: hasCashflow,
+            color: muted,
             padding: 10,
+            stepSize: hasCashflow ? undefined : 1,
             maxTicksLimit: 5,
             font: { family: "DM Sans", size: 10 },
             callback: (value) => chartCurrency.format(value),
