@@ -1415,27 +1415,29 @@ main[data-current-page="transactions"] .entry-panel {
 }
 
 body {
-  font-size: 16px;
+  font-size: 17px;
 }
 
-.nav-caption { font-size: 11px; }
-.nav-link { font-size: 14px; }
-.sidebar-account strong { font-size: 13px; }
+.nav-caption { font-size: 12px; }
+.nav-link { font-size: 15px; }
+.sidebar-account strong { font-size: 14px; }
 .sidebar-account small,
 .topbar-kicker,
-.today-label { font-size: 12px; }
+.today-label { font-size: 13px; }
 .section-kicker,
 .panel-kicker,
 .field-label,
 .balance-heading,
-thead { font-size: 11px; }
-.balance-heading { font-size: 12px; }
+thead { font-size: 12px; }
+.field-label { font-size: 13px; }
+.balance-heading { font-size: 13px; }
 .live-mark,
 .pulse-metrics article div span,
-.chart-legend { font-size: 11px; }
-.balance-panel p { font-size: 13px; }
-.pulse-metrics strong { font-size: clamp(18px, 1.8vw, 25px); }
-h2 { font-size: 19px; }
+.chart-legend { font-size: 13px; }
+.balance-panel p { font-size: 14px; }
+.pulse-metrics strong { font-size: clamp(20px, 1.8vw, 26px); }
+h1 { font-size: clamp(30px, 3vw, 42px); }
+h2 { font-size: 21px; }
 .new-transaction-button,
 .type-button,
 .submit-button,
@@ -1446,10 +1448,10 @@ h2 { font-size: 19px; }
 #transaction-wallet,
 .month-picker input,
 .secondary-button,
-.finance-item button { font-size: 14px; }
+.finance-item button { font-size: 16px; }
 .chart-empty strong,
 .finance-form h3,
-.analytics-grid h3 { font-size: 16px; }
+.analytics-grid h3 { font-size: 18px; }
 .chart-empty p,
 .chart-empty a,
 .form-message,
@@ -1459,12 +1461,19 @@ td,
 .section-note,
 .month-picker,
 .finance-item p,
-.finance-item-actions button,
 .health-method,
-.data-tools p { font-size: 12px; }
-.finance-item strong { font-size: 14px; }
-.analytics-metric span { font-size: 12px; }
-.analytics-metric strong { font-size: 18px; }
-.transaction-meta { font-size: 12px; }
-.empty-state strong { font-size: 14px; }
-.account-avatar { font-size: 11px; }
+.data-tools p,
+.finance-item-actions button { font-size: 14px; }
+.finance-item strong { font-size: 16px; }
+.analytics-metric span { font-size: 14px; }
+.analytics-metric strong { font-size: 20px; }
+.transaction-meta { font-size: 13px; }
+.empty-state strong { font-size: 16px; }
+.account-avatar { font-size: 13px; }
+
+@media (max-width: 480px) {
+  .today-label { font-size: 13px; }
+  h1 { font-size: 28px; }
+  .pulse-metrics strong { font-size: 18px; }
+  .pulse-metrics article div span { font-size: 12px; }
+}

@@ -291,7 +291,7 @@ function renderChart() {
         x: {
           grid: { display: false },
           border: { display: false },
-          ticks: { color: muted, font: { family: "DM Sans", size: 10, weight: "700" }, padding: 8 },
+          ticks: { color: muted, font: { family: "DM Sans", size: 12, weight: "700" }, padding: 8 },
         },
         y: {
           beginAtZero: true,
@@ -304,7 +304,7 @@ function renderChart() {
             padding: 10,
             stepSize: hasCashflow ? undefined : 1,
             maxTicksLimit: 5,
-            font: { family: "DM Sans", size: 10 },
+            font: { family: "DM Sans", size: 12 },
             callback: (value) => chartCurrency.format(value),
           },
         },
