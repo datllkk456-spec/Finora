@@ -203,10 +203,14 @@ svg {
   font-weight: 800;
 }
 
-.submit-button:hover {
+.submit-button:hover,
+.submit-button:focus-visible {
   background: var(--forest-deep);
   color: #f7f8f1;
   box-shadow: 0 7px 18px color-mix(in srgb, var(--forest) 24%, transparent);
+}
+
+.submit-button:hover {
   transform: translateY(-2px);
 }
 
@@ -355,12 +359,14 @@ h2 {
   stroke-width: 2;
 }
 
-.new-transaction-button:hover {
-  transform: translateY(-2px);
+.new-transaction-button:hover,
+.new-transaction-button:focus-visible {
   background: var(--forest-deep);
   color: #f7f8f1;
   box-shadow: 0 7px 18px color-mix(in srgb, var(--forest) 24%, transparent);
 }
+
+.new-transaction-button:hover { transform: translateY(-2px); }
 
 .new-transaction-button:active,
 .submit-button:active,
