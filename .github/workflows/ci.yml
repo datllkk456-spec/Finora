@@ -40,6 +40,14 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q app.py database.py algorithms tests
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Build Netlify site
+        run: npm run build
+
   build-and-publish:
     name: Build and publish
     needs: test
