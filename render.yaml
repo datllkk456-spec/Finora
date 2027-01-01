@@ -6,7 +6,7 @@ services:
     plan: free
     region: singapore
     branch: main
-    autoDeployTrigger: off
+    autoDeployTrigger: checksPass
     healthCheckPath: /
     envVars:
       - key: PORT
