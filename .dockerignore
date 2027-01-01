@@ -10,3 +10,7 @@ tests/
 .github/
 render.yaml
 *.db
+
+node_modules/
+dist/
+.netlify/
