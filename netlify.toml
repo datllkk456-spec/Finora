@@ -1,3 +1,33 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+[[redirects]]
+  from = "/transactions"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/wallets"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/budgets"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/goals"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/recurring"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/analytics"
+  to = "/index.html"
+  status = 200

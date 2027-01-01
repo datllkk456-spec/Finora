@@ -195,6 +195,16 @@ def index():
     return render_template("index.html")
 
 
+@app.get("/transactions")
+@app.get("/wallets")
+@app.get("/budgets")
+@app.get("/goals")
+@app.get("/recurring")
+@app.get("/analytics")
+def finance_page():
+    return render_template("index.html")
+
+
 @app.get("/api/transactions")
 def list_transactions():
     with get_connection() as connection:

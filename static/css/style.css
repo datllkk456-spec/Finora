@@ -1399,3 +1399,72 @@ tbody tr:last-child td { border-bottom: 0; }
   .month-picker { align-items: flex-start; flex-direction: column; }
   .analytics-summary { grid-template-columns: 1fr 1fr; }
 }
+
+[data-page-root][hidden] {
+  display: none !important;
+}
+
+main[data-current-page="dashboard"] .workspace-grid,
+main[data-current-page="transactions"] .workspace-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+main[data-current-page="transactions"] .entry-panel {
+  width: min(100%, 760px);
+  margin-inline: auto;
+}
+
+body {
+  font-size: 16px;
+}
+
+.nav-caption { font-size: 11px; }
+.nav-link { font-size: 14px; }
+.sidebar-account strong { font-size: 13px; }
+.sidebar-account small,
+.topbar-kicker,
+.today-label { font-size: 12px; }
+.section-kicker,
+.panel-kicker,
+.field-label,
+.balance-heading,
+thead { font-size: 11px; }
+.balance-heading { font-size: 12px; }
+.live-mark,
+.pulse-metrics article div span,
+.chart-legend { font-size: 11px; }
+.balance-panel p { font-size: 13px; }
+.pulse-metrics strong { font-size: clamp(18px, 1.8vw, 25px); }
+h2 { font-size: 19px; }
+.new-transaction-button,
+.type-button,
+.submit-button,
+.form-row input,
+#description,
+.finance-form input,
+.finance-form select,
+#transaction-wallet,
+.month-picker input,
+.secondary-button,
+.finance-item button { font-size: 14px; }
+.chart-empty strong,
+.finance-form h3,
+.analytics-grid h3 { font-size: 16px; }
+.chart-empty p,
+.chart-empty a,
+.form-message,
+.ledger-count,
+td,
+.empty-state p,
+.section-note,
+.month-picker,
+.finance-item p,
+.finance-item-actions button,
+.health-method,
+.data-tools p { font-size: 12px; }
+.finance-item strong { font-size: 14px; }
+.analytics-metric span { font-size: 12px; }
+.analytics-metric strong { font-size: 18px; }
+.transaction-meta { font-size: 12px; }
+.empty-state strong { font-size: 14px; }
+.account-avatar { font-size: 11px; }

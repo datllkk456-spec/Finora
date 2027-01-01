@@ -27,6 +27,19 @@ class TransactionApiTests(unittest.TestCase):
                 "UPDATE wallets SET opening_balance = 0 WHERE is_default = 1"
             )
 
+    def test_finance_pages_have_direct_routes(self):
+        for path in (
+            "/",
+            "/transactions",
+            "/wallets",
+            "/budgets",
+            "/goals",
+            "/recurring",
+            "/analytics",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
     def test_create_list_and_delete_transactions_in_sorted_order(self):
         transactions = [
             {

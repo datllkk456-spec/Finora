@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css?v=20270105">
+    <link rel="stylesheet" href="/static/css/style.css?v=20270106">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-    <script src="/static/js/app.js?v=20270105" defer></script>
+    <script src="/static/js/app.js?v=20270106" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -22,19 +22,19 @@
 
         <nav class="primary-nav" aria-label="Điều hướng chính">
           <span class="nav-caption">Không gian làm việc</span>
-          <a class="nav-link active" href="#overview" aria-current="page">
+          <a class="nav-link active" href="/" aria-current="page">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
             <span>Tổng quan</span>
           </a>
-          <a class="nav-link" href="#transactions">
+          <a class="nav-link" href="/transactions">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 3v8m10-8v8M5 12h14v8H5z"/></svg>
             <span>Giao dịch</span>
           </a>
-          <a class="nav-link" href="#wallets"><span class="nav-glyph" aria-hidden="true">V</span><span>Ví tiền</span></a>
-          <a class="nav-link" href="#budgets"><span class="nav-glyph" aria-hidden="true">₫</span><span>Ngân sách</span></a>
-          <a class="nav-link" href="#goals"><span class="nav-glyph" aria-hidden="true">◎</span><span>Mục tiêu</span></a>
-          <a class="nav-link" href="#recurring"><span class="nav-glyph" aria-hidden="true">↻</span><span>Định kỳ</span></a>
-          <a class="nav-link" href="#analytics"><span class="nav-glyph" aria-hidden="true">⌁</span><span>Phân tích</span></a>
+          <a class="nav-link" href="/wallets"><span class="nav-glyph" aria-hidden="true">V</span><span>Ví tiền</span></a>
+          <a class="nav-link" href="/budgets"><span class="nav-glyph" aria-hidden="true">₫</span><span>Ngân sách</span></a>
+          <a class="nav-link" href="/goals"><span class="nav-glyph" aria-hidden="true">◎</span><span>Mục tiêu</span></a>
+          <a class="nav-link" href="/recurring"><span class="nav-glyph" aria-hidden="true">↻</span><span>Định kỳ</span></a>
+          <a class="nav-link" href="/analytics"><span class="nav-glyph" aria-hidden="true">⌁</span><span>Phân tích</span></a>
         </nav>
         <div class="sidebar-account">
           <span class="account-avatar" aria-hidden="true">FN</span>
@@ -58,18 +58,18 @@
         </header>
 
         <div class="dashboard">
-          <section class="command-bar" aria-labelledby="page-title">
+          <section class="command-bar" data-page-root="dashboard" hidden aria-labelledby="page-title">
             <div>
               <p class="section-kicker">Tổng quan</p>
               <h1 id="page-title">Dòng tiền hôm nay</h1>
             </div>
-            <a class="new-transaction-button" href="#add-transaction">
+            <a class="new-transaction-button" href="/transactions#add-transaction">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span>Ghi giao dịch</span>
             </a>
           </section>
 
-          <section class="financial-pulse" aria-label="Tóm tắt tài chính">
+          <section class="financial-pulse" data-page-root="dashboard" hidden aria-label="Tóm tắt tài chính">
             <div class="balance-panel">
               <div class="balance-heading">
                 <span>Số dư khả dụng</span>
@@ -101,7 +101,7 @@
           </section>
 
           <div class="workspace-grid">
-            <section class="cashflow-panel" aria-labelledby="cashflow-title">
+            <section class="cashflow-panel" data-page-root="dashboard" hidden aria-labelledby="cashflow-title">
               <header class="panel-header">
                 <div>
                   <p class="panel-kicker">Xu hướng</p>
@@ -120,12 +120,12 @@
                   </span>
                   <strong>Chưa có dòng tiền để phân tích</strong>
                   <p>Ghi nhận giao dịch đầu tiên để mở xu hướng 6 tháng.</p>
-                  <a href="#add-transaction">Thêm giao dịch</a>
+                  <a href="/transactions#add-transaction">Thêm giao dịch</a>
                 </div>
               </div>
             </section>
 
-            <aside class="entry-panel" id="add-transaction" aria-labelledby="entry-title">
+            <aside class="entry-panel" id="add-transaction" data-page-root="transactions" hidden aria-labelledby="entry-title">
               <header class="panel-header">
                 <div>
                   <p class="panel-kicker">Nhập nhanh</p>
@@ -177,7 +177,7 @@
             </aside>
           </div>
 
-          <section class="ledger-panel" id="transactions" aria-labelledby="transactions-title">
+          <section class="ledger-panel" id="transactions" data-page-root="transactions" hidden aria-labelledby="transactions-title">
             <header class="ledger-header">
               <div>
                 <p class="panel-kicker">Sổ giao dịch</p>
@@ -207,7 +207,7 @@
             </div>
           </section>
 
-          <section class="finance-section" id="wallets" aria-labelledby="wallets-title">
+          <section class="finance-section" id="wallets" data-page-root="wallets" hidden aria-labelledby="wallets-title">
             <header class="ledger-header">
               <div><p class="panel-kicker">Tài khoản</p><h2 id="wallets-title">Ví tiền</h2></div>
               <span class="ledger-count" id="wallet-total"></span>
@@ -237,7 +237,7 @@
             <div class="finance-list" id="transfer-list" aria-live="polite"></div>
           </section>
 
-          <section class="finance-section" id="budgets" aria-labelledby="budgets-title">
+          <section class="finance-section" id="budgets" data-page-root="budgets" hidden aria-labelledby="budgets-title">
             <header class="ledger-header">
               <div><p class="panel-kicker">Kế hoạch tháng</p><h2 id="budgets-title">Ngân sách</h2></div>
               <label class="month-picker">Tháng <input id="budget-month" type="month"></label>
@@ -254,7 +254,7 @@
             </div>
           </section>
 
-          <section class="finance-section" id="goals" aria-labelledby="goals-title">
+          <section class="finance-section" id="goals" data-page-root="goals" hidden aria-labelledby="goals-title">
             <header class="ledger-header"><div><p class="panel-kicker">Tích lũy</p><h2 id="goals-title">Mục tiêu tiết kiệm</h2></div></header>
             <div class="finance-grid">
               <form class="finance-form" id="goal-form">
@@ -271,7 +271,7 @@
             </div>
           </section>
 
-          <section class="finance-section" id="recurring" aria-labelledby="recurring-title">
+          <section class="finance-section" id="recurring" data-page-root="recurring" hidden aria-labelledby="recurring-title">
             <header class="ledger-header"><div><p class="panel-kicker">Tự động hóa</p><h2 id="recurring-title">Giao dịch định kỳ</h2></div></header>
             <p class="section-note">Giao dịch đến hạn được tự ghi nhận mỗi ngày trên bản hosted; bản local xử lý khi mở ứng dụng.</p>
             <div class="finance-grid">
@@ -294,7 +294,7 @@
             </div>
           </section>
 
-          <section class="finance-section" id="analytics" aria-labelledby="analytics-title">
+          <section class="finance-section" id="analytics" data-page-root="analytics" hidden aria-labelledby="analytics-title">
             <header class="ledger-header">
               <div><p class="panel-kicker">Bức tranh tài chính</p><h2 id="analytics-title">Phân tích & sức khỏe tài chính</h2></div>
               <label class="month-picker">Tháng <input id="analytics-month" type="month"></label>

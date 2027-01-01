@@ -60,6 +60,38 @@ document.querySelector("#analytics-month").value = currentMonth;
 
 const mobileMenu = document.querySelector(".mobile-menu");
 const sidebar = document.querySelector(".sidebar");
+const pagePaths = {
+  "/": "dashboard",
+  "/transactions": "transactions",
+  "/wallets": "wallets",
+  "/budgets": "budgets",
+  "/goals": "goals",
+  "/recurring": "recurring",
+  "/analytics": "analytics",
+};
+const pageTitles = {
+  dashboard: "Tổng quan",
+  transactions: "Giao dịch",
+  wallets: "Ví tiền",
+  budgets: "Ngân sách",
+  goals: "Mục tiêu tiết kiệm",
+  recurring: "Giao dịch định kỳ",
+  analytics: "Phân tích",
+};
+const currentPage = pagePaths[window.location.pathname.replace(/\/+$/, "") || "/"];
+document.querySelector("main").dataset.currentPage = currentPage;
+document.querySelector(".topbar-kicker").textContent = pageTitles[currentPage];
+document.title = `Finora — ${pageTitles[currentPage]}`;
+document.querySelectorAll("[data-page-root]").forEach((section) => {
+  section.hidden = section.dataset.pageRoot !== currentPage;
+});
+document.querySelectorAll(".nav-link").forEach((link) => {
+  const active = link.pathname === window.location.pathname;
+  link.classList.toggle("active", active);
+  if (active) link.setAttribute("aria-current", "page");
+  else link.removeAttribute("aria-current");
+});
+
 mobileMenu?.addEventListener("click", () => {
   const isOpen = sidebar.classList.toggle("open");
   mobileMenu.setAttribute("aria-expanded", String(isOpen));
