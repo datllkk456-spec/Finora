@@ -18,6 +18,13 @@
   --accent-violet: #8068aa;
   --danger: #a84c3d;
   --shadow: 0 14px 35px rgba(27, 41, 34, .08);
+  --sky-base: #edf2fa;
+  --sky-glow-a: rgba(107, 148, 202, .24);
+  --sky-glow-b: rgba(110, 178, 169, .2);
+  --star-color: rgba(57, 78, 115, .58);
+  --star-bright: rgba(43, 68, 109, .82);
+  --shooting-star: rgba(61, 99, 157, .9);
+  --glass-surface: rgba(255, 253, 247, .76);
 }
 
 :root[data-theme="dark"] {
@@ -40,6 +47,13 @@
   --accent-violet: #b7a0df;
   --danger: #de8876;
   --shadow: 0 16px 40px rgba(0, 0, 0, .24);
+  --sky-base: #080e1b;
+  --sky-glow-a: rgba(42, 75, 143, .38);
+  --sky-glow-b: rgba(37, 112, 121, .2);
+  --star-color: rgba(200, 219, 248, .68);
+  --star-bright: rgba(245, 249, 255, .94);
+  --shooting-star: rgba(224, 238, 255, .96);
+  --glass-surface: rgba(20, 28, 43, .74);
 }
 
 * { box-sizing: border-box; }
@@ -78,7 +92,84 @@ svg {
   stroke-width: 1.8;
 }
 
-.app-shell { min-height: 100vh; }
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+.app-shell::before,
+.app-shell::after {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+
+.app-shell::before {
+  inset: 0;
+  background-color: var(--sky-base);
+  background-image:
+    radial-gradient(ellipse at 17% 12%, var(--sky-glow-a), transparent 40%),
+    radial-gradient(ellipse at 82% 72%, var(--sky-glow-b), transparent 38%),
+    radial-gradient(1px 1px at 3% 52%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 7% 16%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 10% 91%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 21% 5%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 23% 60%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 30% 95%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 31% 12%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 17% 72%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 26% 32%, var(--star-bright) 98%, transparent),
+    radial-gradient(1px 1px at 39% 48%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 35% 84%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 43% 18%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 47% 76%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 54% 36%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 53% 58%, var(--star-bright) 98%, transparent),
+    radial-gradient(1px 1px at 57% 6%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 61% 27%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 66% 73%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 69% 13%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 70% 91%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 75% 55%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 78% 39%, var(--star-bright) 98%, transparent),
+    radial-gradient(1px 1px at 81% 94%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 89% 19%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 91% 48%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 95% 66%, var(--star-color) 98%, transparent),
+    radial-gradient(1px 1px at 98% 34%, var(--star-color) 98%, transparent),
+    radial-gradient(2px 2px at 12% 47%, var(--star-bright) 98%, transparent),
+    radial-gradient(2px 2px at 48% 93%, var(--star-bright) 98%, transparent),
+    radial-gradient(2px 2px at 72% 45%, var(--star-bright) 98%, transparent),
+    radial-gradient(2px 2px at 84% 8%, var(--star-bright) 98%, transparent),
+    linear-gradient(145deg, var(--sky-base), var(--canvas));
+  background-repeat: no-repeat;
+}
+
+.app-shell::after {
+  top: 8vh;
+  left: 72vw;
+  width: 150px;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--shooting-star) 48%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--shooting-star) 70%, transparent);
+  transform-origin: center;
+  animation: shooting-star 14s linear infinite;
+}
+
+@keyframes shooting-star {
+  0%, 58%, 100% {
+    opacity: 0;
+    transform: translate3d(24vw, -16vh, 0) rotate(138deg) scaleX(.3);
+  }
+  61% { opacity: .9; }
+  72% {
+    opacity: 0;
+    transform: translate3d(-48vw, 52vh, 0) rotate(138deg) scaleX(1.15);
+  }
+}
 
 .sidebar {
   position: fixed;
@@ -89,7 +180,8 @@ svg {
   flex-direction: column;
   padding: 28px 18px 20px;
   border-right: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--glass-surface);
+  backdrop-filter: blur(18px);
 }
 
 .brand {
@@ -240,7 +332,8 @@ svg {
   align-items: center;
   padding: 0 clamp(24px, 3vw, 44px);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--canvas) 92%, transparent);
+  background: color-mix(in srgb, var(--glass-surface) 88%, transparent);
+  backdrop-filter: blur(16px);
 }
 
 .topbar-kicker {
@@ -382,7 +475,8 @@ h2 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--glass-surface);
+  backdrop-filter: blur(16px);
   box-shadow: var(--shadow);
 }
 
@@ -394,7 +488,8 @@ h2 {
   min-width: 0;
   padding: 26px 30px;
   overflow: hidden;
-  background: var(--forest-deep);
+  background: color-mix(in srgb, var(--forest-deep) 84%, transparent);
+  backdrop-filter: blur(16px);
   color: #f7f8f1;
 }
 
@@ -474,15 +569,15 @@ h2 {
 }
 
 .pulse-metrics article:nth-child(1) {
-  background: color-mix(in srgb, var(--forest) 5%, var(--surface));
+  background: color-mix(in srgb, var(--forest) 5%, var(--glass-surface));
 }
 
 .pulse-metrics article:nth-child(2) {
-  background: color-mix(in srgb, var(--coral) 7%, var(--surface));
+  background: color-mix(in srgb, var(--coral) 7%, var(--glass-surface));
 }
 
 .pulse-metrics article:nth-child(3) {
-  background: color-mix(in srgb, var(--accent-blue) 6%, var(--surface));
+  background: color-mix(in srgb, var(--accent-blue) 6%, var(--glass-surface));
 }
 
 .metric-icon {
@@ -547,7 +642,8 @@ h2 {
 .ledger-panel {
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--glass-surface);
+  backdrop-filter: blur(16px);
 }
 
 .cashflow-panel {
@@ -1241,7 +1337,8 @@ tbody tr:last-child td { border-bottom: 0; }
   border: 1px solid color-mix(in srgb, var(--page-accent, var(--line)) 22%, var(--line));
   border-top: 3px solid var(--page-accent, var(--line));
   border-radius: 12px;
-  background: linear-gradient(140deg, color-mix(in srgb, var(--page-accent, var(--surface)) 5%, var(--surface)), var(--surface) 52%);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--page-accent, transparent) 6%, var(--glass-surface)), var(--glass-surface) 52%);
+  backdrop-filter: blur(16px);
   scroll-margin-top: 18px;
 }
 
@@ -1269,7 +1366,8 @@ tbody tr:last-child td { border-bottom: 0; }
   padding: 17px;
   border: 1px solid color-mix(in srgb, var(--page-accent, var(--line)) 24%, var(--line));
   border-radius: 9px;
-  background: color-mix(in srgb, var(--page-accent, var(--canvas)) 6%, var(--canvas));
+  background: color-mix(in srgb, var(--page-accent, transparent) 6%, var(--glass-surface));
+  backdrop-filter: blur(12px);
 }
 
 .finance-form h3,
@@ -1326,7 +1424,8 @@ tbody tr:last-child td { border-bottom: 0; }
   padding: 14px 15px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--surface);
+  background: var(--glass-surface);
+  backdrop-filter: blur(12px);
   transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
@@ -1438,7 +1537,7 @@ tbody tr:last-child td { border-bottom: 0; }
   min-width: 0;
   padding: 14px;
   border-left: 3px solid var(--metric-accent, var(--forest));
-  background: color-mix(in srgb, var(--metric-accent, var(--forest)) 7%, var(--canvas));
+  background: color-mix(in srgb, var(--metric-accent, var(--forest)) 7%, var(--glass-surface));
 }
 
 .analytics-metric:nth-child(1) { --metric-accent: var(--accent-blue); }
@@ -1509,6 +1608,10 @@ tbody tr:last-child td { border-bottom: 0; }
 
 [data-page-root][hidden] {
   display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::after { display: none; }
 }
 
 @keyframes page-enter {
