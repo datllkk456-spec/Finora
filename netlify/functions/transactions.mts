@@ -1,14 +1,12 @@
-import { createHash, randomUUID } from "node:crypto";
 import type { Config, Context } from "@netlify/functions";
 import { and, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
-import { transactions } from "../../db/schema.js";
+import { transactions, wallets } from "../../db/schema.js";
+import { getOwnerHash } from "../lib/owner.js";
 import { mergeSort } from "../lib/sorting.js";
 
-const OWNER_COOKIE = "moneymind_owner";
-const OWNER_COOKIE_MAX_AGE = 60 * 60 * 24 * 400;
 const MAX_ID = 2147483647;
-const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const MAX_AMOUNT = 9_000_000_000_000_000;
 
 const publicColumns = {
   id: transactions.id,
@@ -17,6 +15,7 @@ const publicColumns = {
   category: transactions.category,
   description: transactions.description,
   date: transactions.date,
+  wallet_id: transactions.walletId,
 };
 
 function json(body: unknown, status = 200) {
@@ -26,20 +25,32 @@ function json(body: unknown, status = 200) {
   });
 }
 
-/** Identify the browser by a private random cookie, creating or renewing it. */
-function getOwnerHash(req: Request, context: Context) {
-  const existing = context.cookies.get(OWNER_COOKIE);
-  const token = existing && UUID_PATTERN.test(existing) ? existing : randomUUID();
-  context.cookies.set({
-    name: OWNER_COOKIE,
-    value: token,
-    path: "/",
-    httpOnly: true,
-    secure: new URL(req.url).protocol === "https:",
-    sameSite: "Lax",
-    maxAge: OWNER_COOKIE_MAX_AGE,
-  });
-  return createHash("sha256").update(token).digest("hex");
+async function ensureDefaultWallet(ownerHash: string) {
+  const existing = await db
+    .select({ id: wallets.id })
+    .from(wallets)
+    .where(and(eq(wallets.ownerHash, ownerHash), eq(wallets.isDefault, true)));
+  if (existing.length) return existing[0].id;
+  try {
+    const [created] = await db
+      .insert(wallets)
+      .values({
+        ownerHash,
+        name: "Tiền mặt",
+        currency: "VND",
+        openingBalance: 0,
+        isDefault: true,
+      })
+      .returning({ id: wallets.id });
+    return created.id;
+  } catch (error) {
+    const [concurrentDefault] = await db
+      .select({ id: wallets.id })
+      .from(wallets)
+      .where(and(eq(wallets.ownerHash, ownerHash), eq(wallets.isDefault, true)));
+    if (concurrentDefault) return concurrentDefault.id;
+    throw error;
+  }
 }
 
 function isValidDate(value: unknown): value is string {
@@ -49,12 +60,21 @@ function isValidDate(value: unknown): value is string {
 }
 
 async function listTransactions(ownerHash: string) {
+  await ensureDefaultWallet(ownerHash);
   const rows = await db
     .select(publicColumns)
     .from(transactions)
     .where(eq(transactions.ownerHash, ownerHash));
+  const walletsById = await db
+    .select({ id: wallets.id, name: wallets.name })
+    .from(wallets)
+    .where(eq(wallets.ownerHash, ownerHash));
+  const walletNames = new Map(walletsById.map((wallet) => [wallet.id, wallet.name]));
   return json(
-    mergeSort(rows, (a, b) =>
+    mergeSort(rows.map((row) => ({
+      ...row,
+      wallet_name: walletNames.get(row.wallet_id) ?? "Ví",
+    })), (a, b) =>
       a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1,
     ),
   );
@@ -78,8 +98,8 @@ async function createTransaction(req: Request, ownerHash: string) {
   if (type !== "income" && type !== "expense") {
     return json({ error: "Loại giao dịch phải là thu nhập hoặc chi tiêu." }, 400);
   }
-  if (!Number.isFinite(amount) || amount <= 0) {
-    return json({ error: "Số tiền phải lớn hơn 0." }, 400);
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+    return json({ error: "Số tiền phải là số nguyên dương hợp lệ." }, 400);
   }
   if (typeof category !== "string" || !category.trim() || category.trim().length > 80) {
     return json({ error: "Danh mục phải từ 1 đến 80 ký tự." }, 400);
@@ -91,6 +111,19 @@ async function createTransaction(req: Request, ownerHash: string) {
     return json({ error: "Ngày phải đúng định dạng YYYY-MM-DD." }, 400);
   }
 
+  const defaultWalletId = await ensureDefaultWallet(ownerHash);
+  const walletId = payload.wallet_id === undefined
+    ? defaultWalletId
+    : Number(payload.wallet_id);
+  if (!Number.isSafeInteger(walletId) || walletId <= 0) {
+    return json({ error: "Ví không hợp lệ." }, 400);
+  }
+  const walletExists = await db
+    .select({ id: wallets.id })
+    .from(wallets)
+    .where(and(eq(wallets.id, walletId), eq(wallets.ownerHash, ownerHash)));
+  if (!walletExists.length) return json({ error: "Không tìm thấy ví." }, 400);
+
   const [created] = await db
     .insert(transactions)
     .values({
@@ -100,6 +133,7 @@ async function createTransaction(req: Request, ownerHash: string) {
       category: category.trim(),
       description: description.trim(),
       date,
+      walletId,
     })
     .returning(publicColumns);
   return json(created, 201);

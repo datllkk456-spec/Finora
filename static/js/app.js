@@ -19,6 +19,7 @@ const emptyState = document.querySelector("#empty-state");
 const chartEmptyState = document.querySelector("#chart-empty");
 let chart;
 let transactions = [];
+let wallets = [];
 
 const themeToggle = document.querySelector("#theme-toggle");
 const savedTheme = localStorage.getItem("finora-theme");
@@ -51,6 +52,11 @@ document.querySelector("#today-label").textContent = new Intl.DateTimeFormat(
   { day: "numeric", month: "long", year: "numeric" },
 ).format(new Date());
 document.querySelector("#date").value = new Date().toISOString().slice(0, 10);
+document.querySelector("#transfer-date").value = new Date().toISOString().slice(0, 10);
+document.querySelector("#recurring-next").value = new Date().toISOString().slice(0, 10);
+const currentMonth = new Date().toISOString().slice(0, 7);
+document.querySelector("#budget-month").value = currentMonth;
+document.querySelector("#analytics-month").value = currentMonth;
 
 const mobileMenu = document.querySelector(".mobile-menu");
 const sidebar = document.querySelector(".sidebar");
@@ -130,12 +136,20 @@ transactionList.addEventListener("click", async (event) => {
 });
 
 async function loadTransactions() {
-  const response = await fetch("/api/transactions");
-  if (!response.ok) throw new Error("Không thể tải danh sách giao dịch.");
-  transactions = await response.json();
+  const [walletResponse, transactionResponse] = await Promise.all([
+    fetch("/api/wallets"),
+    fetch("/api/transactions"),
+  ]);
+  if (!walletResponse.ok || !transactionResponse.ok) {
+    throw new Error("Không thể tải dữ liệu tài chính.");
+  }
+  wallets = await walletResponse.json();
+  transactions = await transactionResponse.json();
+  renderWalletChoices();
   renderSummary();
   renderTransactions();
   renderChart();
+  await Promise.all([loadWallets(), loadBudgets(), loadGoals(), loadRecurring(), loadAnalytics()]);
 }
 
 function renderSummary() {
@@ -145,7 +159,9 @@ function renderSummary() {
   const expenses = transactions
     .filter((item) => item.type === "expense")
     .reduce((sum, item) => sum + item.amount, 0);
-  document.querySelector("#balance").textContent = currency.format(income - expenses);
+  document.querySelector("#balance").textContent = currency.format(
+    wallets.reduce((total, wallet) => total + wallet.balance, 0),
+  );
   document.querySelector("#income").textContent = currency.format(income);
   document.querySelector("#expenses").textContent = currency.format(expenses);
   document.querySelector("#transaction-count").textContent = transactions.length;
@@ -284,7 +300,330 @@ function escapeHtml(value) {
   })[character]);
 }
 
-loadTransactions().catch((error) => {
+requestJson("/api/recurring/process", { method: "POST" })
+  .then(loadTransactions)
+  .catch((error) => {
   formMessage.classList.remove("success");
   formMessage.textContent = error.message;
 });
+
+async function requestJson(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    headers: options.body instanceof FormData
+      ? options.headers
+      : { "Content-Type": "application/json", ...options.headers },
+  });
+  if (response.status === 204) return null;
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Không thể hoàn tất thao tác.");
+  return result;
+}
+
+function payloadFrom(formElement) {
+  const payload = Object.fromEntries(new FormData(formElement).entries());
+  for (const key of ["amount", "opening_balance", "target_amount", "current_amount"]) {
+    if (payload[key] !== undefined && payload[key] !== "") payload[key] = Number(payload[key]);
+  }
+  if (payload.wallet_id === "") payload.wallet_id = null;
+  if (formElement.id === "budget-form") {
+    payload.month = document.querySelector("#budget-month").value || currentMonth;
+  }
+  return payload;
+}
+
+function showFinanceMessage(message, success = false) {
+  formMessage.textContent = message;
+  formMessage.classList.toggle("success", success);
+}
+
+function renderWalletChoices() {
+  const selects = [
+    ["#transaction-wallet", false],
+    ["#transfer-source", false],
+    ["#transfer-target", false],
+    ["#budget-wallet", true],
+    ["#recurring-wallet", false],
+  ];
+  for (const [selector, allowAll] of selects) {
+    const select = document.querySelector(selector);
+    const previous = select.value;
+    select.replaceChildren();
+    if (allowAll) select.add(new Option("Tất cả ví", ""));
+    for (const wallet of wallets) {
+      select.add(new Option(`${wallet.name} · ${currency.format(wallet.balance)}`, wallet.id));
+    }
+    if ([...select.options].some((option) => option.value === previous)) select.value = previous;
+  }
+}
+
+function financeItem(title, details, actions = "") {
+  return `<article class="finance-item"><div class="finance-item-head"><strong>${escapeHtml(title)}</strong></div><p>${details}</p>${actions ? `<div class="finance-item-actions">${actions}</div>` : ""}</article>`;
+}
+
+async function loadWallets() {
+  wallets = await requestJson("/api/wallets");
+  renderWalletChoices();
+  document.querySelector("#wallet-total").textContent = `${wallets.length} ví`;
+  const list = document.querySelector("#wallet-list");
+  list.replaceChildren();
+  if (!wallets.length) {
+    list.innerHTML = '<p class="finance-empty">Chưa có ví nào.</p>';
+    return;
+  }
+  for (const wallet of wallets) {
+    const item = document.createElement("article");
+    item.className = "finance-item";
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(wallet.name)}${wallet.is_default ? " · Mặc định" : ""}</strong><strong>${currency.format(wallet.balance)}</strong></div><p>Số dư ban đầu: ${currency.format(wallet.opening_balance)}</p><div class="finance-item-actions"><button type="button" data-edit-wallet="${wallet.id}">Chỉnh sửa</button>${wallet.is_default ? "" : `<button type="button" data-delete-wallet="${wallet.id}">Xóa ví</button>`}</div>`;
+    list.append(item);
+  }
+}
+
+async function loadTransfers() {
+  const transfers = await requestJson("/api/transfers");
+  const list = document.querySelector("#transfer-list");
+  list.replaceChildren();
+  if (!transfers.length) {
+    list.innerHTML = '<p class="finance-empty">Chưa có giao dịch chuyển ví.</p>';
+    return;
+  }
+  for (const transfer of transfers) {
+    list.insertAdjacentHTML("beforeend", financeItem(
+      `${escapeHtml(transfer.from_wallet_name)} → ${escapeHtml(transfer.to_wallet_name)}`,
+      `${currency.format(transfer.amount)} · ${formatDate(transfer.date)}${transfer.description ? ` · ${escapeHtml(transfer.description)}` : ""}`,
+      `<button type="button" data-delete-transfer="${transfer.id}">Xóa chuyển tiền</button>`,
+    ));
+  }
+}
+
+async function loadBudgets() {
+  const targetMonth = document.querySelector("#budget-month").value || currentMonth;
+  const budgets = await requestJson(`/api/budgets?month=${encodeURIComponent(targetMonth)}`);
+  const list = document.querySelector("#budget-list");
+  list.replaceChildren();
+  if (!budgets.length) {
+    list.innerHTML = '<p class="finance-empty">Chưa có ngân sách cho tháng này.</p>';
+    return;
+  }
+  for (const budget of budgets) {
+    const item = document.createElement("article");
+    item.className = `finance-item${budget.exceeded ? " exceeded" : ""}`;
+    const used = Math.min(100, budget.ratio * 100);
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(budget.category)}${budget.wallet_name ? ` · ${escapeHtml(budget.wallet_name)}` : " · Tất cả ví"}</strong><strong>${currency.format(budget.spent)} / ${currency.format(budget.amount)}</strong></div><progress max="100" value="${used}" aria-label="Đã dùng ${Math.round(used)} phần trăm ngân sách"></progress><p>${budget.exceeded ? "Đã vượt " + currency.format(Math.abs(budget.remaining)) : "Còn lại " + currency.format(budget.remaining)}</p><div class="finance-item-actions"><button type="button" data-edit-budget="${budget.id}" data-amount="${budget.amount}">Sửa giới hạn</button><button type="button" data-delete-budget="${budget.id}">Xóa</button></div>`;
+    list.append(item);
+  }
+}
+
+async function loadGoals() {
+  const goals = await requestJson("/api/goals");
+  const list = document.querySelector("#goal-list");
+  list.replaceChildren();
+  if (!goals.length) {
+    list.innerHTML = '<p class="finance-empty">Tạo mục tiêu đầu tiên để theo dõi khoản tiết kiệm.</p>';
+    return;
+  }
+  for (const goal of goals) {
+    const item = document.createElement("article");
+    item.className = "finance-item";
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(goal.name)}</strong><strong>${Math.round(goal.progress)}%</strong></div><progress max="100" value="${goal.progress}" aria-label="Tiến độ ${Math.round(goal.progress)} phần trăm"></progress><p>${currency.format(goal.current_amount)} / ${currency.format(goal.target_amount)} · Còn ${currency.format(goal.remaining)}${goal.target_date ? ` · Dự kiến ${formatDate(goal.target_date)}` : ""}</p><div class="finance-item-actions"><button type="button" data-add-goal="${goal.id}" data-current="${goal.current_amount}">Cập nhật tiến độ</button><button type="button" data-delete-goal="${goal.id}">Xóa mục tiêu</button></div>`;
+    list.append(item);
+  }
+}
+
+async function loadRecurring() {
+  const rules = await requestJson("/api/recurring");
+  const list = document.querySelector("#recurring-list");
+  list.replaceChildren();
+  if (!rules.length) {
+    list.innerHTML = '<p class="finance-empty">Chưa có khoản thu chi định kỳ.</p>';
+    return;
+  }
+  const frequencyLabels = { weekly: "Hàng tuần", monthly: "Hàng tháng", yearly: "Hàng năm" };
+  for (const rule of rules) {
+    list.insertAdjacentHTML("beforeend", financeItem(
+      `${rule.category} · ${currency.format(rule.amount)}`,
+      `${rule.type === "income" ? "Thu nhập" : "Chi tiêu"} · ${frequencyLabels[rule.frequency]} · ${escapeHtml(rule.wallet_name)} · ${rule.active ? "Tiếp theo " + formatDate(rule.next_date) : "Đã tạm dừng"}`,
+      `<button type="button" data-toggle-recurring="${rule.id}" data-active="${rule.active}">${rule.active ? "Tạm dừng" : "Tiếp tục"}</button><button type="button" data-delete-recurring="${rule.id}">Xóa</button>`,
+    ));
+  }
+}
+
+async function loadAnalytics() {
+  const selected = document.querySelector("#analytics-month").value || currentMonth;
+  const report = await requestJson(`/api/analytics?month=${encodeURIComponent(selected)}`);
+  const healthLabel = report.health.score === null ? "Chưa đủ dữ liệu" : `${report.health.score} / 100`;
+  document.querySelector("#analytics-summary").innerHTML = [
+    ["Sức khỏe tài chính", healthLabel],
+    ["Thu nhập tháng", currency.format(report.totals.income)],
+    ["Chi tiêu tháng", currency.format(report.totals.expenses)],
+    ["Tỷ lệ tiết kiệm", report.savings_rate === null ? "Chưa có dữ liệu" : `${(report.savings_rate * 100).toFixed(1)}%`],
+  ].map(([label, value]) => `<div class="analytics-metric"><span>${label}</span><strong>${value}</strong></div>`).join("");
+  document.querySelector("#health-method").textContent =
+    `${report.health.method} Điểm tiết kiệm: ${report.health.savings_points}/50; điểm ngân sách: ${report.health.budget_points ?? "chưa có dữ liệu"}/50.`;
+  const trend = document.querySelector("#analytics-trend");
+  trend.replaceChildren();
+  for (const item of report.monthly) {
+    trend.insertAdjacentHTML("beforeend", financeItem(
+      new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" })
+        .format(new Date(`${item.month}-01T00:00:00Z`)),
+      `Thu ${currency.format(item.income)} · Chi ${currency.format(item.expenses)} · Ròng ${currency.format(item.net)}`,
+    ));
+  }
+  const categories = document.querySelector("#analytics-categories");
+  categories.replaceChildren();
+  if (!report.categories.length) {
+    categories.innerHTML = '<p class="finance-empty">Chưa có chi tiêu trong tháng được chọn.</p>';
+  } else {
+    for (const item of report.categories) {
+      categories.insertAdjacentHTML("beforeend", financeItem(escapeHtml(item.category), currency.format(item.amount)));
+    }
+  }
+}
+
+async function refreshFinance({ transactions: reloadTransactions = true } = {}) {
+  await loadWallets();
+  if (reloadTransactions) {
+    const response = await fetch("/api/transactions");
+    if (!response.ok) throw new Error("Không thể tải danh sách giao dịch.");
+    transactions = await response.json();
+    renderSummary();
+    renderTransactions();
+    renderChart();
+  }
+  await Promise.all([loadTransfers(), loadBudgets(), loadGoals(), loadRecurring(), loadAnalytics()]);
+}
+
+async function handleFinanceForm(formElement, path, message, refresh = true) {
+  const submit = formElement.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    await requestJson(path, {
+      method: "POST",
+      body: JSON.stringify(payloadFrom(formElement)),
+    });
+    formElement.reset();
+    if (formElement.id === "wallet-form") formElement.elements.opening_balance.value = "0";
+    if (formElement.id === "goal-form") formElement.elements.current_amount.value = "0";
+    if (formElement.id === "transfer-form") formElement.elements.date.value = new Date().toISOString().slice(0, 10);
+    if (formElement.id === "recurring-form") formElement.elements.next_date.value = new Date().toISOString().slice(0, 10);
+    showFinanceMessage(message, true);
+    if (refresh) await refreshFinance();
+  } catch (error) {
+    showFinanceMessage(error.message);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
+document.querySelector("#wallet-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleFinanceForm(event.currentTarget, "/api/wallets", "Đã tạo ví.");
+});
+
+document.querySelector("#transfer-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleFinanceForm(event.currentTarget, "/api/transfers", "Đã chuyển tiền.");
+});
+
+document.querySelector("#budget-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  await handleFinanceForm(event.currentTarget, "/api/budgets", "Đã lưu ngân sách.", false);
+  await loadBudgets();
+});
+
+document.querySelector("#goal-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleFinanceForm(event.currentTarget, "/api/goals", "Đã tạo mục tiêu.", false)
+    .then(loadGoals);
+});
+
+document.querySelector("#recurring-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  handleFinanceForm(event.currentTarget, "/api/recurring", "Đã lưu khoản định kỳ.", false)
+    .then(() => requestJson("/api/recurring/process", { method: "POST" }))
+    .then(() => refreshFinance())
+    .catch((error) => showFinanceMessage(error.message));
+});
+
+document.querySelector("#budget-month").addEventListener("change", () => {
+  loadBudgets().catch((error) => showFinanceMessage(error.message));
+});
+
+document.querySelector("#analytics-month").addEventListener("change", () => {
+  loadAnalytics().catch((error) => showFinanceMessage(error.message));
+});
+
+document.querySelector("#csv-file").addEventListener("change", async (event) => {
+  const [file] = event.currentTarget.files;
+  const message = document.querySelector("#csv-message");
+  if (!file) return;
+  try {
+    const response = await fetch("/api/import.csv", { method: "POST", body: await file.text() });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Không thể nhập CSV.");
+    message.textContent = `Đã nhập ${result.imported} giao dịch.`;
+    await refreshFinance();
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    event.currentTarget.value = "";
+  }
+});
+
+document.querySelector(".dashboard").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-delete-wallet], button[data-edit-wallet], button[data-delete-transfer], button[data-edit-budget], button[data-delete-budget], button[data-add-goal], button[data-delete-goal], button[data-toggle-recurring], button[data-delete-recurring]");
+  if (!button) return;
+  try {
+    const id = button.dataset.deleteWallet || button.dataset.editWallet
+      || button.dataset.deleteTransfer || button.dataset.editBudget
+      || button.dataset.deleteBudget || button.dataset.addGoal
+      || button.dataset.deleteGoal || button.dataset.toggleRecurring
+      || button.dataset.deleteRecurring;
+    let path = "";
+    let method = "DELETE";
+    let payload;
+    if (button.dataset.editWallet) {
+      const wallet = wallets.find((item) => item.id === Number(id));
+      const name = window.prompt("Tên ví", wallet.name);
+      if (name === null) return;
+      const openingBalance = window.prompt("Số dư ban đầu (VND)", wallet.opening_balance);
+      if (openingBalance === null) return;
+      path = `/api/wallets/${id}`;
+      method = "PATCH";
+      payload = { name, opening_balance: Number(openingBalance) };
+    } else if (button.dataset.editBudget) {
+      const value = window.prompt("Giới hạn ngân sách (VND)", button.dataset.amount);
+      if (value === null) return;
+      path = `/api/budgets/${id}`;
+      method = "PATCH";
+      payload = { amount: Number(value) };
+    } else if (button.dataset.addGoal) {
+      const value = window.prompt("Tổng số tiền đã tiết kiệm (VND)", button.dataset.current);
+      if (value === null) return;
+      path = `/api/goals/${id}`;
+      method = "PATCH";
+      payload = { current_amount: Number(value) };
+    } else if (button.dataset.toggleRecurring) {
+      path = `/api/recurring/${id}`;
+      method = "PATCH";
+      payload = { active: button.dataset.active !== "true" };
+    } else {
+      const confirmed = window.confirm("Bạn có chắc muốn xóa dữ liệu này?");
+      if (!confirmed) return;
+      path = button.dataset.deleteWallet ? `/api/wallets/${id}`
+        : button.dataset.deleteTransfer ? `/api/transfers/${id}`
+          : button.dataset.deleteBudget ? `/api/budgets/${id}`
+            : button.dataset.deleteGoal ? `/api/goals/${id}` : `/api/recurring/${id}`;
+    }
+    await requestJson(path, {
+      method,
+      body: payload ? JSON.stringify(payload) : undefined,
+    });
+    await refreshFinance();
+    showFinanceMessage("Đã cập nhật dữ liệu.", true);
+  } catch (error) {
+    showFinanceMessage(error.message);
+  }
+});
+
+loadTransfers().catch((error) => showFinanceMessage(error.message));

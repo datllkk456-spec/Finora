@@ -8,9 +8,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css?v=20270104">
+    <link rel="stylesheet" href="/static/css/style.css?v=20270105">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
-    <script src="/static/js/app.js?v=20270104" defer></script>
+    <script src="/static/js/app.js?v=20270105" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -30,6 +30,11 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 3v8m10-8v8M5 12h14v8H5z"/></svg>
             <span>Giao dịch</span>
           </a>
+          <a class="nav-link" href="#wallets"><span class="nav-glyph" aria-hidden="true">V</span><span>Ví tiền</span></a>
+          <a class="nav-link" href="#budgets"><span class="nav-glyph" aria-hidden="true">₫</span><span>Ngân sách</span></a>
+          <a class="nav-link" href="#goals"><span class="nav-glyph" aria-hidden="true">◎</span><span>Mục tiêu</span></a>
+          <a class="nav-link" href="#recurring"><span class="nav-glyph" aria-hidden="true">↻</span><span>Định kỳ</span></a>
+          <a class="nav-link" href="#analytics"><span class="nav-glyph" aria-hidden="true">⌁</span><span>Phân tích</span></a>
         </nav>
         <div class="sidebar-account">
           <span class="account-avatar" aria-hidden="true">FN</span>
@@ -158,6 +163,9 @@
                   </div>
                 </div>
 
+                <label class="field-label" for="transaction-wallet">Ví</label>
+                <select id="transaction-wallet" name="wallet_id" required></select>
+
                 <label class="field-label" for="description">Ghi chú <span>Tùy chọn</span></label>
                 <input id="description" name="description" type="text" maxlength="240" placeholder="Thêm mô tả ngắn">
                 <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
@@ -196,6 +204,111 @@
                 <svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg>
               </span>
               <div><strong>Sổ giao dịch đang trống</strong><p>Dùng form bên trên để ghi nhận khoản đầu tiên.</p></div>
+            </div>
+          </section>
+
+          <section class="finance-section" id="wallets" aria-labelledby="wallets-title">
+            <header class="ledger-header">
+              <div><p class="panel-kicker">Tài khoản</p><h2 id="wallets-title">Ví tiền</h2></div>
+              <span class="ledger-count" id="wallet-total"></span>
+            </header>
+            <div class="finance-grid">
+              <form class="finance-form" id="wallet-form">
+                <h3>Tạo ví mới</h3>
+                <label class="field-label" for="wallet-name">Tên ví</label>
+                <input id="wallet-name" name="name" maxlength="60" placeholder="Ví tiết kiệm" required>
+                <label class="field-label" for="wallet-opening">Số dư ban đầu</label>
+                <input id="wallet-opening" name="opening_balance" type="number" min="0" step="1" value="0" required>
+                <button class="submit-button" type="submit"><span>Thêm ví</span></button>
+              </form>
+              <div class="finance-list" id="wallet-list" aria-live="polite"></div>
+            </div>
+            <form class="finance-form transfer-form" id="transfer-form">
+              <h3>Chuyển tiền giữa các ví</h3>
+              <label class="field-label" for="transfer-source">Từ ví</label><select id="transfer-source" name="from_wallet_id" required></select>
+              <label class="field-label" for="transfer-target">Đến ví</label><select id="transfer-target" name="to_wallet_id" required></select>
+              <div class="form-row">
+                <div><label class="field-label" for="transfer-amount">Số tiền</label><input id="transfer-amount" name="amount" type="number" min="1" step="1" required></div>
+                <div><label class="field-label" for="transfer-date">Ngày</label><input id="transfer-date" name="date" type="date" required></div>
+              </div>
+              <label class="field-label" for="transfer-description">Ghi chú</label><input id="transfer-description" name="description" maxlength="240">
+              <button class="submit-button" type="submit"><span>Chuyển tiền</span></button>
+            </form>
+            <div class="finance-list" id="transfer-list" aria-live="polite"></div>
+          </section>
+
+          <section class="finance-section" id="budgets" aria-labelledby="budgets-title">
+            <header class="ledger-header">
+              <div><p class="panel-kicker">Kế hoạch tháng</p><h2 id="budgets-title">Ngân sách</h2></div>
+              <label class="month-picker">Tháng <input id="budget-month" type="month"></label>
+            </header>
+            <div class="finance-grid">
+              <form class="finance-form" id="budget-form">
+                <h3>Đặt ngân sách</h3>
+                <label class="field-label" for="budget-category">Danh mục</label><input id="budget-category" name="category" maxlength="80" placeholder="Ăn uống" required>
+                <label class="field-label" for="budget-amount">Giới hạn tháng</label><input id="budget-amount" name="amount" type="number" min="1" step="1" required>
+                <label class="field-label" for="budget-wallet">Áp dụng cho</label><select id="budget-wallet" name="wallet_id"></select>
+                <button class="submit-button" type="submit"><span>Lưu ngân sách</span></button>
+              </form>
+              <div class="finance-list" id="budget-list" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="finance-section" id="goals" aria-labelledby="goals-title">
+            <header class="ledger-header"><div><p class="panel-kicker">Tích lũy</p><h2 id="goals-title">Mục tiêu tiết kiệm</h2></div></header>
+            <div class="finance-grid">
+              <form class="finance-form" id="goal-form">
+                <h3>Tạo mục tiêu</h3>
+                <label class="field-label" for="goal-name">Tên mục tiêu</label><input id="goal-name" name="name" maxlength="80" placeholder="Quỹ dự phòng" required>
+                <div class="form-row">
+                  <div><label class="field-label" for="goal-target">Số tiền mục tiêu</label><input id="goal-target" name="target_amount" type="number" min="1" step="1" required></div>
+                  <div><label class="field-label" for="goal-current">Đã tiết kiệm</label><input id="goal-current" name="current_amount" type="number" min="0" step="1" value="0" required></div>
+                </div>
+                <label class="field-label" for="goal-date">Ngày dự kiến <span>Tùy chọn</span></label><input id="goal-date" name="target_date" type="date">
+                <button class="submit-button" type="submit"><span>Tạo mục tiêu</span></button>
+              </form>
+              <div class="finance-list" id="goal-list" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="finance-section" id="recurring" aria-labelledby="recurring-title">
+            <header class="ledger-header"><div><p class="panel-kicker">Tự động hóa</p><h2 id="recurring-title">Giao dịch định kỳ</h2></div></header>
+            <p class="section-note">Giao dịch đến hạn được tự ghi nhận mỗi ngày trên bản hosted; bản local xử lý khi mở ứng dụng.</p>
+            <div class="finance-grid">
+              <form class="finance-form" id="recurring-form">
+                <h3>Thêm khoản định kỳ</h3>
+                <label class="field-label" for="recurring-type">Loại</label><select id="recurring-type" name="type"><option value="expense">Chi tiêu</option><option value="income">Thu nhập</option></select>
+                <div class="form-row">
+                  <div><label class="field-label" for="recurring-amount">Số tiền</label><input id="recurring-amount" name="amount" type="number" min="1" step="1" required></div>
+                  <div><label class="field-label" for="recurring-category">Danh mục</label><input id="recurring-category" name="category" maxlength="80" required></div>
+                </div>
+                <label class="field-label" for="recurring-wallet">Ví</label><select id="recurring-wallet" name="wallet_id" required></select>
+                <div class="form-row">
+                  <div><label class="field-label" for="recurring-frequency">Chu kỳ</label><select id="recurring-frequency" name="frequency"><option value="monthly">Hàng tháng</option><option value="weekly">Hàng tuần</option><option value="yearly">Hàng năm</option></select></div>
+                  <div><label class="field-label" for="recurring-next">Ngày bắt đầu</label><input id="recurring-next" name="next_date" type="date" required></div>
+                </div>
+                <label class="field-label" for="recurring-description">Ghi chú</label><input id="recurring-description" name="description" maxlength="240">
+                <button class="submit-button" type="submit"><span>Lưu khoản định kỳ</span></button>
+              </form>
+              <div class="finance-list" id="recurring-list" aria-live="polite"></div>
+            </div>
+          </section>
+
+          <section class="finance-section" id="analytics" aria-labelledby="analytics-title">
+            <header class="ledger-header">
+              <div><p class="panel-kicker">Bức tranh tài chính</p><h2 id="analytics-title">Phân tích & sức khỏe tài chính</h2></div>
+              <label class="month-picker">Tháng <input id="analytics-month" type="month"></label>
+            </header>
+            <div class="analytics-summary" id="analytics-summary" aria-live="polite"></div>
+            <p class="health-method" id="health-method"></p>
+            <div class="analytics-grid">
+              <div><h3>Xu hướng 6 tháng</h3><div class="finance-list" id="analytics-trend"></div></div>
+              <div><h3>Chi tiêu theo danh mục</h3><div class="finance-list" id="analytics-categories"></div></div>
+            </div>
+            <div class="data-tools">
+              <a class="secondary-button" href="/api/export.csv">Xuất giao dịch CSV</a>
+              <label class="secondary-button" for="csv-file">Nhập giao dịch CSV<input id="csv-file" type="file" accept=".csv,text/csv" hidden></label>
+              <p id="csv-message" role="status" aria-live="polite"></p>
             </div>
           </section>
         </div>

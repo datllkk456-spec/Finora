@@ -45,6 +45,12 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Type-check Netlify functions
+        run: npx tsc --noEmit
+
       - name: Build Netlify site
         run: npm run build
 
