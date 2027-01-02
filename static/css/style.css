@@ -651,6 +651,10 @@ h2 {
   margin-top: 12px;
 }
 
+#cashflow-chart {
+  max-width: 100%;
+}
+
 .chart-empty {
   position: absolute;
   inset: 0;
