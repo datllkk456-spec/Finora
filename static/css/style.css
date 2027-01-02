@@ -295,17 +295,6 @@ svg {
   font-weight: 800;
 }
 
-.submit-button:hover,
-.submit-button:focus-visible {
-  background: var(--forest-deep);
-  color: #f7f8f1;
-  box-shadow: 0 7px 18px color-mix(in srgb, var(--forest) 24%, transparent);
-}
-
-.submit-button:hover {
-  transform: translateY(-2px);
-}
-
 .sidebar-account > span:last-child {
   display: grid;
   min-width: 0;
@@ -360,25 +349,6 @@ svg {
   width: 40px;
   height: 40px;
   place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--muted);
-  cursor: pointer;
-  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
-}
-
-.theme-toggle:hover,
-.mobile-menu:hover {
-  border-color: var(--forest);
-  background: color-mix(in srgb, var(--forest) 10%, var(--surface));
-  color: var(--forest);
-  transform: translateY(-2px);
-}
-
-.theme-toggle:active,
-.mobile-menu:active {
-  transform: scale(.96);
 }
 
 .theme-toggle svg {
@@ -437,35 +407,14 @@ h2 {
   align-items: center;
   gap: 9px;
   padding: 0 16px;
-  border: 1px solid var(--ink);
-  border-radius: 7px;
-  background: var(--ink);
-  color: var(--surface);
   font-size: 12px;
   font-weight: 800;
-  transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 
 .new-transaction-button svg {
   width: 17px;
   height: 17px;
   stroke-width: 2;
-}
-
-.new-transaction-button:hover,
-.new-transaction-button:focus-visible {
-  background: var(--forest-deep);
-  color: #f7f8f1;
-  box-shadow: 0 7px 18px color-mix(in srgb, var(--forest) 24%, transparent);
-}
-
-.new-transaction-button:hover { transform: translateY(-2px); }
-
-.new-transaction-button:active,
-.submit-button:active,
-.secondary-button:active,
-.finance-item button:active {
-  transform: translateY(1px) scale(.98);
 }
 
 .financial-pulse {
@@ -767,10 +716,8 @@ h2 {
   border-radius: 5px;
   background: transparent;
   color: var(--muted);
-  cursor: pointer;
   font-size: 10px;
   font-weight: 800;
-  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
 .type-button svg {
@@ -785,8 +732,6 @@ h2 {
   box-shadow: 0 2px 8px rgba(27, 41, 34, .08);
 }
 
-.type-button:hover { color: var(--forest); }
-.type-button:active { transform: scale(.98); }
 .type-switch[data-type="expense"] .type-button.selected {
   box-shadow: inset 0 -2px 0 var(--coral), 0 2px 8px rgba(27, 41, 34, .08);
 }
@@ -884,14 +829,6 @@ input::placeholder { color: var(--quiet); }
   align-items: center;
   justify-content: space-between;
   padding: 0 13px 0 15px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--ink);
-  color: var(--surface);
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 800;
-  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
 }
 
 .submit-button svg {
@@ -1002,33 +939,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .amount-cell.income { color: var(--forest); }
 
 .delete-button {
-  display: grid;
-  width: 32px;
-  height: 32px;
   margin-left: auto;
-  place-items: center;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--quiet);
-  cursor: pointer;
 }
 
 .delete-button svg {
   width: 15px;
   height: 15px;
   stroke-width: 1.7;
-}
-
-.delete-button:hover {
-  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
-  background: color-mix(in srgb, var(--danger) 8%, transparent);
-  color: var(--danger);
-}
-
-.delete-button:disabled {
-  cursor: wait;
-  opacity: .55;
 }
 
 .empty-state {
@@ -1459,28 +1376,6 @@ tbody tr:last-child td { border-bottom: 0; }
   margin-top: 10px;
 }
 
-.finance-item button,
-.secondary-button {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
-  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
-}
-
-.finance-item button:hover,
-.secondary-button:hover {
-  border-color: var(--page-accent, var(--forest));
-  background: color-mix(in srgb, var(--page-accent, var(--forest)) 8%, var(--surface));
-  color: var(--page-accent, var(--forest));
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--page-accent, var(--forest)) 12%, transparent);
-}
-
 .finance-item progress {
   width: 100%;
   height: 8px;
@@ -1577,13 +1472,6 @@ tbody tr:last-child td { border-bottom: 0; }
   margin: 0;
   color: var(--muted);
   font-size: 11px;
-}
-
-.secondary-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
 }
 
 @media (max-width: 760px) {
@@ -1711,4 +1599,236 @@ td,
   h1 { font-size: 28px; }
   .pulse-metrics strong { font-size: 18px; }
   .pulse-metrics article div span { font-size: 12px; }
+}
+
+.ui-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color .18s ease,
+    border-color .18s ease,
+    color .18s ease,
+    box-shadow .18s ease,
+    transform .18s ease;
+}
+
+.ui-button:hover:not(:disabled) {
+  transform: scale(1.015);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.ui-button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--forest) 38%, transparent);
+  outline-offset: 3px;
+}
+
+.ui-button:disabled {
+  cursor: wait;
+  opacity: .72;
+  transform: none;
+}
+
+.ui-button--primary {
+  border-color: var(--forest);
+  background: var(--forest);
+  color: var(--surface);
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  border-color: var(--forest-deep);
+  background: var(--forest-deep);
+  color: #f7f8f1;
+  box-shadow: 0 5px 14px color-mix(in srgb, var(--forest) 20%, transparent);
+}
+
+:root[data-theme="dark"] .ui-button--primary {
+  color: var(--canvas);
+}
+
+:root[data-theme="dark"] .ui-button--primary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--forest) 82%, white);
+  background: color-mix(in srgb, var(--forest) 82%, white);
+  color: var(--canvas);
+}
+
+.ui-button--secondary {
+  border-color: var(--line-strong);
+  background: var(--surface-strong);
+  color: var(--ink);
+}
+
+.ui-button--secondary:hover:not(:disabled) {
+  border-color: var(--forest);
+  background: color-mix(in srgb, var(--forest) 9%, var(--surface));
+  color: var(--forest);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--forest) 12%, transparent);
+}
+
+.ui-button--outline {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+}
+
+.ui-button--outline:hover:not(:disabled) {
+  border-color: var(--forest);
+  background: color-mix(in srgb, var(--forest) 8%, var(--surface));
+  color: var(--forest);
+}
+
+.ui-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ui-button--ghost:hover:not(:disabled) {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--forest) 9%, var(--surface));
+  color: var(--forest);
+}
+
+.ui-button--destructive {
+  border-color: color-mix(in srgb, var(--danger) 24%, var(--line));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  color: var(--danger);
+}
+
+.ui-button--destructive:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--line));
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+.ui-button--ghost.ui-button--destructive {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ui-button--ghost.ui-button--destructive:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+  color: var(--danger);
+}
+
+.ui-button--compact {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+}
+
+.ui-button--icon {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.ui-button--segment {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.ui-button--segment:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--forest) 6%, var(--surface));
+  color: var(--forest);
+  box-shadow: none;
+}
+
+.ui-button--segment.selected {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(27, 41, 34, .08);
+}
+
+.ui-button__label {
+  transition: opacity .16s ease;
+}
+
+.ui-button .button-arrow {
+  transition: transform .18s ease;
+}
+
+.ui-button:hover:not(:disabled) .button-arrow {
+  transform: translateX(2px);
+}
+
+.ui-button--loading .ui-button__label,
+.ui-button--success .ui-button__label,
+.ui-button--loading > svg,
+.ui-button--success > svg {
+  visibility: hidden;
+}
+
+.ui-button--loading::after,
+.ui-button--success::after {
+  position: absolute;
+}
+
+.ui-button--loading::after {
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: button-spin .7s linear infinite;
+  content: "";
+}
+
+.ui-button--success::after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.25em;
+  font-weight: 800;
+  content: "✓";
+}
+
+.ui-button.mobile-menu { display: none; }
+
+@keyframes button-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@media (max-width: 680px) {
+  .ui-button.mobile-menu { display: inline-flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,
+  .ui-button::after,
+  .ui-button__label,
+  .ui-button .button-arrow {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

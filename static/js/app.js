@@ -117,6 +117,8 @@ document.querySelectorAll(".type-button").forEach((button) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  const submit = form.querySelector('[type="submit"]');
+  if (submit.disabled) return;
   formMessage.textContent = "";
   formMessage.classList.remove("success");
   const fields = new FormData(form);
@@ -124,20 +126,22 @@ form.addEventListener("submit", async (event) => {
   payload.amount = Number(payload.amount);
 
   try {
-    const response = await fetch("/api/transactions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Không thể lưu giao dịch.");
+    await runButtonAction(submit, async () => {
+      const response = await fetch("/api/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Không thể lưu giao dịch.");
 
-    form.elements.amount.value = "";
-    form.elements.category.value = "";
-    form.elements.description.value = "";
+      form.elements.amount.value = "";
+      form.elements.category.value = "";
+      form.elements.description.value = "";
+      await loadTransactions();
+    });
     formMessage.textContent = "Đã lưu giao dịch.";
     formMessage.classList.add("success");
-    await loadTransactions();
   } catch (error) {
     formMessage.textContent = error.message;
   }
@@ -145,23 +149,23 @@ form.addEventListener("submit", async (event) => {
 
 transactionList.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-delete-id]");
-  if (!button) return;
-  button.disabled = true;
+  if (!button || button.disabled) return;
   formMessage.textContent = "";
   formMessage.classList.remove("success");
   try {
-    const response = await fetch(`/api/transactions/${button.dataset.deleteId}`, {
-      method: "DELETE",
+    await runButtonAction(button, async () => {
+      const response = await fetch(`/api/transactions/${button.dataset.deleteId}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.error || "Không thể xóa giao dịch.");
+      }
+      await loadTransactions();
     });
-    if (!response.ok) {
-      const result = await response.json();
-      throw new Error(result.error || "Không thể xóa giao dịch.");
-    }
-    await loadTransactions();
     formMessage.textContent = "Đã xóa giao dịch.";
     formMessage.classList.add("success");
   } catch (error) {
-    button.disabled = false;
     formMessage.classList.remove("success");
     formMessage.textContent = error.message;
   }
@@ -228,7 +232,7 @@ function renderTransactions() {
       <td data-label="Danh mục">${escapeHtml(item.category)}</td>
       <td data-label="Ngày">${formatDate(item.date)}</td>
       <td class="amount-cell ${item.type}" data-label="Số tiền">${sign}${currency.format(item.amount)}</td>
-      <td><button class="delete-button" type="button" data-delete-id="${item.id}" aria-label="Xóa giao dịch ${escapeHtml(item.category)}" title="Xóa giao dịch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg></button></td>`;
+      <td><button class="ui-button ui-button--ghost ui-button--destructive ui-button--icon delete-button" type="button" data-delete-id="${item.id}" aria-label="Xóa giao dịch ${escapeHtml(item.category)}" title="Xóa giao dịch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 3v6m4-6v6"/></svg></button></td>`;
     transactionList.append(row);
   }
 }
@@ -352,6 +356,49 @@ async function requestJson(path, options = {}) {
   return result;
 }
 
+const buttonStateTimers = new WeakMap();
+
+function setButtonState(button, state) {
+  const timer = buttonStateTimers.get(button);
+  if (timer) window.clearTimeout(timer);
+
+  if (state === "idle") {
+    delete button.dataset.state;
+    button.classList.remove("ui-button--loading", "ui-button--success");
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    buttonStateTimers.delete(button);
+    return;
+  }
+
+  button.dataset.state = state;
+  button.classList.toggle("ui-button--loading", state === "loading");
+  button.classList.toggle("ui-button--success", state === "success");
+  button.disabled = true;
+  if (state === "loading") {
+    button.setAttribute("aria-busy", "true");
+    return;
+  }
+
+  button.removeAttribute("aria-busy");
+  buttonStateTimers.set(button, window.setTimeout(() => {
+    setButtonState(button, "idle");
+  }, 900));
+}
+
+async function runButtonAction(button, action) {
+  if (!button || button.disabled) return false;
+  setButtonState(button, "loading");
+  try {
+    await action();
+    setButtonState(button, "success");
+    return true;
+  } catch (error) {
+    setButtonState(button, "idle");
+    throw error;
+  }
+}
+
 function payloadFrom(formElement) {
   const payload = Object.fromEntries(new FormData(formElement).entries());
   for (const key of ["amount", "opening_balance", "target_amount", "current_amount"]) {
@@ -393,6 +440,13 @@ function financeItem(title, details, actions = "") {
   return `<article class="finance-item"><div class="finance-item-head"><strong>${escapeHtml(title)}</strong></div><p>${details}</p>${actions ? `<div class="finance-item-actions">${actions}</div>` : ""}</article>`;
 }
 
+function financeActionButton(label, variant, dataAttributes) {
+  const attributes = Object.entries(dataAttributes)
+    .map(([name, value]) => `data-${name}="${escapeHtml(value)}"`)
+    .join(" ");
+  return `<button type="button" class="ui-button ui-button--${variant} ui-button--compact" ${attributes}><span class="ui-button__label">${escapeHtml(label)}</span></button>`;
+}
+
 async function loadWallets() {
   wallets = await requestJson("/api/wallets");
   renderWalletChoices();
@@ -406,7 +460,7 @@ async function loadWallets() {
   for (const wallet of wallets) {
     const item = document.createElement("article");
     item.className = "finance-item";
-    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(wallet.name)}${wallet.is_default ? " · Mặc định" : ""}</strong><strong>${currency.format(wallet.balance)}</strong></div><p>Số dư ban đầu: ${currency.format(wallet.opening_balance)}</p><div class="finance-item-actions"><button type="button" data-edit-wallet="${wallet.id}">Chỉnh sửa</button>${wallet.is_default ? "" : `<button type="button" data-delete-wallet="${wallet.id}">Xóa ví</button>`}</div>`;
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(wallet.name)}${wallet.is_default ? " · Mặc định" : ""}</strong><strong>${currency.format(wallet.balance)}</strong></div><p>Số dư ban đầu: ${currency.format(wallet.opening_balance)}</p><div class="finance-item-actions">${financeActionButton("Chỉnh sửa", "secondary", { "edit-wallet": wallet.id })}${wallet.is_default ? "" : financeActionButton("Xóa ví", "destructive", { "delete-wallet": wallet.id })}</div>`;
     list.append(item);
   }
 }
@@ -423,7 +477,7 @@ async function loadTransfers() {
     list.insertAdjacentHTML("beforeend", financeItem(
       `${escapeHtml(transfer.from_wallet_name)} → ${escapeHtml(transfer.to_wallet_name)}`,
       `${currency.format(transfer.amount)} · ${formatDate(transfer.date)}${transfer.description ? ` · ${escapeHtml(transfer.description)}` : ""}`,
-      `<button type="button" data-delete-transfer="${transfer.id}">Xóa chuyển tiền</button>`,
+      financeActionButton("Xóa chuyển tiền", "destructive", { "delete-transfer": transfer.id }),
     ));
   }
 }
@@ -441,7 +495,7 @@ async function loadBudgets() {
     const item = document.createElement("article");
     item.className = `finance-item${budget.exceeded ? " exceeded" : ""}`;
     const used = Math.min(100, budget.ratio * 100);
-    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(budget.category)}${budget.wallet_name ? ` · ${escapeHtml(budget.wallet_name)}` : " · Tất cả ví"}</strong><strong>${currency.format(budget.spent)} / ${currency.format(budget.amount)}</strong></div><progress max="100" value="${used}" aria-label="Đã dùng ${Math.round(used)} phần trăm ngân sách"></progress><p>${budget.exceeded ? "Đã vượt " + currency.format(Math.abs(budget.remaining)) : "Còn lại " + currency.format(budget.remaining)}</p><div class="finance-item-actions"><button type="button" data-edit-budget="${budget.id}" data-amount="${budget.amount}">Sửa giới hạn</button><button type="button" data-delete-budget="${budget.id}">Xóa</button></div>`;
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(budget.category)}${budget.wallet_name ? ` · ${escapeHtml(budget.wallet_name)}` : " · Tất cả ví"}</strong><strong>${currency.format(budget.spent)} / ${currency.format(budget.amount)}</strong></div><progress max="100" value="${used}" aria-label="Đã dùng ${Math.round(used)} phần trăm ngân sách"></progress><p>${budget.exceeded ? "Đã vượt " + currency.format(Math.abs(budget.remaining)) : "Còn lại " + currency.format(budget.remaining)}</p><div class="finance-item-actions">${financeActionButton("Sửa giới hạn", "secondary", { "edit-budget": budget.id, amount: budget.amount })}${financeActionButton("Xóa", "destructive", { "delete-budget": budget.id })}</div>`;
     list.append(item);
   }
 }
@@ -457,7 +511,7 @@ async function loadGoals() {
   for (const goal of goals) {
     const item = document.createElement("article");
     item.className = "finance-item";
-    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(goal.name)}</strong><strong>${Math.round(goal.progress)}%</strong></div><progress max="100" value="${goal.progress}" aria-label="Tiến độ ${Math.round(goal.progress)} phần trăm"></progress><p>${currency.format(goal.current_amount)} / ${currency.format(goal.target_amount)} · Còn ${currency.format(goal.remaining)}${goal.target_date ? ` · Dự kiến ${formatDate(goal.target_date)}` : ""}</p><div class="finance-item-actions"><button type="button" data-add-goal="${goal.id}" data-current="${goal.current_amount}">Cập nhật tiến độ</button><button type="button" data-delete-goal="${goal.id}">Xóa mục tiêu</button></div>`;
+    item.innerHTML = `<div class="finance-item-head"><strong>${escapeHtml(goal.name)}</strong><strong>${Math.round(goal.progress)}%</strong></div><progress max="100" value="${goal.progress}" aria-label="Tiến độ ${Math.round(goal.progress)} phần trăm"></progress><p>${currency.format(goal.current_amount)} / ${currency.format(goal.target_amount)} · Còn ${currency.format(goal.remaining)}${goal.target_date ? ` · Dự kiến ${formatDate(goal.target_date)}` : ""}</p><div class="finance-item-actions">${financeActionButton("Cập nhật tiến độ", "secondary", { "add-goal": goal.id, current: goal.current_amount })}${financeActionButton("Xóa mục tiêu", "destructive", { "delete-goal": goal.id })}</div>`;
     list.append(item);
   }
 }
@@ -475,7 +529,7 @@ async function loadRecurring() {
     list.insertAdjacentHTML("beforeend", financeItem(
       `${rule.category} · ${currency.format(rule.amount)}`,
       `${rule.type === "income" ? "Thu nhập" : "Chi tiêu"} · ${frequencyLabels[rule.frequency]} · ${escapeHtml(rule.wallet_name)} · ${rule.active ? "Tiếp theo " + formatDate(rule.next_date) : "Đã tạm dừng"}`,
-      `<button type="button" data-toggle-recurring="${rule.id}" data-active="${rule.active}">${rule.active ? "Tạm dừng" : "Tiếp tục"}</button><button type="button" data-delete-recurring="${rule.id}">Xóa</button>`,
+      `${financeActionButton(rule.active ? "Tạm dừng" : "Tiếp tục", "secondary", { "toggle-recurring": rule.id, active: rule.active })}${financeActionButton("Xóa", "destructive", { "delete-recurring": rule.id })}`,
     ));
   }
 }
@@ -525,25 +579,29 @@ async function refreshFinance({ transactions: reloadTransactions = true } = {}) 
   await Promise.all([loadTransfers(), loadBudgets(), loadGoals(), loadRecurring(), loadAnalytics()]);
 }
 
-async function handleFinanceForm(formElement, path, message, refresh = true) {
+async function handleFinanceForm(formElement, path, message, { afterSave } = {}) {
   const submit = formElement.querySelector('[type="submit"]');
-  submit.disabled = true;
+  if (submit.disabled) return false;
   try {
-    await requestJson(path, {
-      method: "POST",
-      body: JSON.stringify(payloadFrom(formElement)),
+    const completed = await runButtonAction(submit, async () => {
+      await requestJson(path, {
+        method: "POST",
+        body: JSON.stringify(payloadFrom(formElement)),
+      });
+      formElement.reset();
+      if (formElement.id === "wallet-form") formElement.elements.opening_balance.value = "0";
+      if (formElement.id === "goal-form") formElement.elements.current_amount.value = "0";
+      if (formElement.id === "transfer-form") formElement.elements.date.value = new Date().toISOString().slice(0, 10);
+      if (formElement.id === "recurring-form") formElement.elements.next_date.value = new Date().toISOString().slice(0, 10);
+      if (afterSave) await afterSave();
+      else await refreshFinance();
     });
-    formElement.reset();
-    if (formElement.id === "wallet-form") formElement.elements.opening_balance.value = "0";
-    if (formElement.id === "goal-form") formElement.elements.current_amount.value = "0";
-    if (formElement.id === "transfer-form") formElement.elements.date.value = new Date().toISOString().slice(0, 10);
-    if (formElement.id === "recurring-form") formElement.elements.next_date.value = new Date().toISOString().slice(0, 10);
+    if (!completed) return false;
     showFinanceMessage(message, true);
-    if (refresh) await refreshFinance();
+    return true;
   } catch (error) {
     showFinanceMessage(error.message);
-  } finally {
-    submit.disabled = false;
+    return false;
   }
 }
 
@@ -559,22 +617,26 @@ document.querySelector("#transfer-form").addEventListener("submit", (event) => {
 
 document.querySelector("#budget-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  await handleFinanceForm(event.currentTarget, "/api/budgets", "Đã lưu ngân sách.", false);
-  await loadBudgets();
+  await handleFinanceForm(event.currentTarget, "/api/budgets", "Đã lưu ngân sách.", {
+    afterSave: loadBudgets,
+  });
 });
 
-document.querySelector("#goal-form").addEventListener("submit", (event) => {
+document.querySelector("#goal-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  handleFinanceForm(event.currentTarget, "/api/goals", "Đã tạo mục tiêu.", false)
-    .then(loadGoals);
+  await handleFinanceForm(event.currentTarget, "/api/goals", "Đã tạo mục tiêu.", {
+    afterSave: loadGoals,
+  });
 });
 
-document.querySelector("#recurring-form").addEventListener("submit", (event) => {
+document.querySelector("#recurring-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  handleFinanceForm(event.currentTarget, "/api/recurring", "Đã lưu khoản định kỳ.", false)
-    .then(() => requestJson("/api/recurring/process", { method: "POST" }))
-    .then(() => refreshFinance())
-    .catch((error) => showFinanceMessage(error.message));
+  await handleFinanceForm(event.currentTarget, "/api/recurring", "Đã lưu khoản định kỳ.", {
+    afterSave: async () => {
+      await requestJson("/api/recurring/process", { method: "POST" });
+      await refreshFinance();
+    },
+  });
 });
 
 document.querySelector("#budget-month").addEventListener("change", () => {
@@ -589,12 +651,15 @@ document.querySelector("#csv-file").addEventListener("change", async (event) => 
   const [file] = event.currentTarget.files;
   const message = document.querySelector("#csv-message");
   if (!file) return;
+  const importButton = document.querySelector("#csv-import-button");
   try {
-    const response = await fetch("/api/import.csv", { method: "POST", body: await file.text() });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "Không thể nhập CSV.");
-    message.textContent = `Đã nhập ${result.imported} giao dịch.`;
-    await refreshFinance();
+    await runButtonAction(importButton, async () => {
+      const response = await fetch("/api/import.csv", { method: "POST", body: await file.text() });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Không thể nhập CSV.");
+      message.textContent = `Đã nhập ${result.imported} giao dịch.`;
+      await refreshFinance();
+    });
   } catch (error) {
     message.textContent = error.message;
   } finally {
@@ -602,9 +667,13 @@ document.querySelector("#csv-file").addEventListener("change", async (event) => 
   }
 });
 
+document.querySelector("#csv-import-button").addEventListener("click", () => {
+  document.querySelector("#csv-file").click();
+});
+
 document.querySelector(".dashboard").addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-delete-wallet], button[data-edit-wallet], button[data-delete-transfer], button[data-edit-budget], button[data-delete-budget], button[data-add-goal], button[data-delete-goal], button[data-toggle-recurring], button[data-delete-recurring]");
-  if (!button) return;
+  if (!button || button.disabled) return;
   try {
     const id = button.dataset.deleteWallet || button.dataset.editWallet
       || button.dataset.deleteTransfer || button.dataset.editBudget
@@ -647,11 +716,13 @@ document.querySelector(".dashboard").addEventListener("click", async (event) => 
           : button.dataset.deleteBudget ? `/api/budgets/${id}`
             : button.dataset.deleteGoal ? `/api/goals/${id}` : `/api/recurring/${id}`;
     }
-    await requestJson(path, {
-      method,
-      body: payload ? JSON.stringify(payload) : undefined,
+    await runButtonAction(button, async () => {
+      await requestJson(path, {
+        method,
+        body: payload ? JSON.stringify(payload) : undefined,
+      });
+      await refreshFinance();
     });
-    await refreshFinance();
     showFinanceMessage("Đã cập nhật dữ liệu.", true);
   } catch (error) {
     showFinanceMessage(error.message);
