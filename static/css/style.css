@@ -25,6 +25,7 @@
   --star-bright: rgba(43, 68, 109, .82);
   --shooting-star: rgba(61, 99, 157, .9);
   --glass-surface: rgba(255, 253, 247, .76);
+  --dashboard-glass: rgba(255, 253, 247, .11);
 }
 
 :root[data-theme="dark"] {
@@ -54,6 +55,7 @@
   --star-bright: rgba(245, 249, 255, .94);
   --shooting-star: rgba(224, 238, 255, .96);
   --glass-surface: rgba(20, 28, 43, .74);
+  --dashboard-glass: rgba(20, 28, 43, .14);
 }
 
 * { box-sizing: border-box; }
@@ -424,8 +426,10 @@ h2 {
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--glass-surface);
-  backdrop-filter: blur(16px);
+  border-color: color-mix(in srgb, var(--line-strong) 54%, transparent);
+  background: var(--dashboard-glass);
+  -webkit-backdrop-filter: blur(1.5px) saturate(135%);
+  backdrop-filter: blur(1.5px) saturate(135%);
   box-shadow: var(--shadow);
 }
 
@@ -437,9 +441,10 @@ h2 {
   min-width: 0;
   padding: 26px 30px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--forest-deep) 84%, transparent);
-  backdrop-filter: blur(16px);
-  color: #f7f8f1;
+  background: color-mix(in srgb, var(--forest) 5%, var(--dashboard-glass));
+  -webkit-backdrop-filter: blur(1.5px) saturate(140%);
+  backdrop-filter: blur(1.5px) saturate(140%);
+  color: var(--ink);
 }
 
 .balance-panel::after {
@@ -469,7 +474,7 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(255, 255, 255, .68);
+  color: var(--muted);
   font-size: 8px;
 }
 
@@ -497,7 +502,7 @@ h2 {
   position: relative;
   z-index: 1;
   margin: 12px 0 0;
-  color: rgba(255, 255, 255, .64);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -518,15 +523,15 @@ h2 {
 }
 
 .pulse-metrics article:nth-child(1) {
-  background: color-mix(in srgb, var(--forest) 5%, var(--glass-surface));
+  background: color-mix(in srgb, var(--forest) 2%, var(--dashboard-glass));
 }
 
 .pulse-metrics article:nth-child(2) {
-  background: color-mix(in srgb, var(--coral) 7%, var(--glass-surface));
+  background: color-mix(in srgb, var(--coral) 2%, var(--dashboard-glass));
 }
 
 .pulse-metrics article:nth-child(3) {
-  background: color-mix(in srgb, var(--accent-blue) 6%, var(--glass-surface));
+  background: color-mix(in srgb, var(--accent-blue) 2%, var(--dashboard-glass));
 }
 
 .metric-icon {
@@ -598,6 +603,9 @@ h2 {
 .cashflow-panel {
   min-width: 0;
   padding: 20px 22px 14px;
+  background: var(--dashboard-glass);
+  -webkit-backdrop-filter: blur(1.5px) saturate(135%);
+  backdrop-filter: blur(1.5px) saturate(135%);
 }
 
 .entry-panel {
