@@ -1,3 +1,0 @@
-CREATE UNIQUE INDEX "budgets_owner_global_unique_idx" ON "budgets" ("owner_hash","month",lower("category")) WHERE "wallet_id" IS NULL;--> statement-breakpoint
-CREATE UNIQUE INDEX "budgets_owner_wallet_unique_idx" ON "budgets" ("owner_hash","month",lower("category"),"wallet_id") WHERE "wallet_id" IS NOT NULL;--> statement-breakpoint
-CREATE UNIQUE INDEX "wallets_owner_name_idx" ON "wallets" ("owner_hash",lower("name"));

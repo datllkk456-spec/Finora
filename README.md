@@ -1,6 +1,6 @@
 # Finora
 
-Finora là ứng dụng quản lý tài chính cá nhân, viết bằng Flask, SQLite, HTML/CSS/JavaScript và Chart.js. Ứng dụng giữ lại backend hiện có, đồng thời hỗ trợ bản web tĩnh trên Netlify với Netlify Database/PostgreSQL.
+Finora là ứng dụng quản lý tài chính cá nhân, viết bằng Flask, SQLite, HTML/CSS/JavaScript và Chart.js.
 
 ## Chức năng
 
@@ -45,32 +45,14 @@ Mở `http://localhost:5000`. SQLite được lưu tại `data/finora.db`; datab
 docker compose up --build
 ```
 
-## Kiểm thử và build
+## Kiểm thử
 
 ```powershell
 python -m unittest discover -s tests -v
 python -m compileall -q app.py database.py algorithms tests
-npm ci
-npx tsc --noEmit
-npx drizzle-kit check
-npm run build
 ```
 
-Build Netlify tạo thư mục `dist/` từ template và static assets; thư mục này không chứa database.
-
-## Netlify
-
-Netlify phục vụ frontend tĩnh từ `dist/`, các đường dẫn trang được rewrite về trang chủ và API chạy bằng Netlify Functions. Dữ liệu hosted dùng PostgreSQL/Netlify Database và Drizzle; các migration nằm trong `netlify/database/migrations/`. Migration tài chính gán giao dịch hosted hiện có vào ví mặc định thay vì xóa hoặc thay thế giao dịch.
-
-Khi deploy:
-
-1. Kết nối repository với Netlify và bật Netlify Database cho site.
-2. Giữ build command `npm run build` và publish directory `dist`.
-3. Deploy site. Netlify áp dụng các migration và build các Functions.
-
-Giao dịch định kỳ trên bản hosted được xử lý bằng scheduled function hằng ngày. Bản local xử lý các khoản đến hạn khi mở ứng dụng.
-
-Local SQLite và database hosted là hai kho dữ liệu riêng, không tự đồng bộ với nhau. Có thể dùng xuất/nhập CSV để chuyển giao dịch; ví đích cần tồn tại trước nếu CSV có cột `wallet`.
+Chưa chọn nhà cung cấp hosting. Giữ Docker và Docker Compose làm cách triển khai hiện tại; nếu dùng SQLite trên host, cần ổ đĩa bền vững để tránh mất dữ liệu khi dịch vụ khởi động lại.
 
 ## CSV
 
@@ -80,9 +62,8 @@ CSV cần có các cột `type`, `amount`, `category`, `date`; có thể thêm `
 
 - Các thao tác validate loại giao dịch, số tiền nguyên dương, ngày, ID và độ dài nội dung.
 - Database SQLite được bật foreign keys; migration bổ sung schema, không xóa giao dịch cũ.
-- Bản Netlify phân tách dữ liệu theo cookie trình duyệt riêng.
 - Bản Flask local hiện dành cho một người dùng và chưa có đăng nhập. Không nên đưa trực tiếp lên Internet công cộng nếu chưa bổ sung xác thực và các biện pháp bảo vệ triển khai.
 
 ## CI/CD
 
-GitHub Actions chạy test Python, kiểm tra kiểu TypeScript và build Netlify. Khi push lên `main`, workflow cũng build, publish Docker image và smoke-test container. Netlify tự deploy nếu site được kết nối với repository.
+GitHub Actions chạy test Python. Khi push lên `main`, workflow build và publish Docker image rồi smoke-test container.
